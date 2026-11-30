@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import {createRequire} from 'node:module';
-const require=createRequire(import.meta.url),{chromium}=require('/Users/jofaist/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const require=createRequire(import.meta.url),{chromium}=require(require('node:os').homedir()+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 assert.ok(fs.readFileSync('index.html','utf8').includes('defer src="media-player-ipod.js"'),'real webapp loads iPod implementation');
 const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');const file=url.pathname==='/'?'tools/previews/media-player.html':url.pathname.replace(/^\//,'');if(!['tools/previews/media-player.html','media-player.css','media-player-ui.js','media-player-ipod.js','media-player-watch.js','media-player-watch-face.js','vendor/suncalc/suncalc.js','map-utility-tools.js'].includes(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(file));});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

@@ -6,10 +6,10 @@ Der Tracker liefert EFB-Webassets mit Revision 66501. Der zugehörige Web-Cache 
   `{"type":"crew_ping"}`. Das Relay antwortet per `setWebSocketAutoResponse` mit `{"type":"crew_pong"}`, ohne den
   Raum zu wecken (ga-relay `d5276fad`, seit 26.11.2026 live). Kommt 75 s lang nichts an, trennt der Tracker
   (`CREW_LIVE_STALE`) und tritt sofort neu bei.
-  Anlass: Ortis Log (v664, 26.11.2026). Beitritt um 18:45 UTC, ein Zuschauer um 18:56 wurde noch gesehen, danach
+  Anlass: Tester-Log (v664, 26.11.2026). Beitritt um 18:45 UTC, ein Zuschauer um 18:56 wurde noch gesehen, danach
   blieb es still, ohne `CREW_LIVE_CLOSED`. Die Zuschauer von 20:32 bis 20:48 UTC kamen nicht mehr an, die App zeigte
   „0 Tracker im Crew-Raum“. Ohne Zuschauer sendet der Tracker nichts, die stumme Leitung starb unbemerkt.
-  SALUD (19.11.) zeigte dasselbe Bild.
+  Ein Tester-Log vom 19.11. zeigte dasselbe Bild.
 - **Neue Logzeilen:** `CREW_LIVE_STATE` (beim Start, dann alle 10 min: verbunden, beigetreten, Tracker, Zuschauer,
   sendet), `CREW_LIVE_DISABLED` (fehlende Pilot-ID oder PIN), `CREW_LIVE_IDLE reason=no-crew`.
 - **Relay-Beitritt** (serverseitig, schon live): Nachrichten während der PIN-Prüfung warten auf den Beitritt. Der

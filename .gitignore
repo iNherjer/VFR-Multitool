@@ -41,3 +41,9 @@ ga-tracker-client/efb-app/Packages/
 ga-tracker-client/efb-app/PackagesMetadata/
 ga-tracker-client/efb-app/_PackageInt/
 ga-tracker-client/efb-app/release-output/
+
+# Lokale Sicherungen und persönliche Konfiguration – nie ins Repo
+analysis/local-backups/
+.wrangler/
+ga-tracker-client/tracker-config.json
+desktop-settings.json

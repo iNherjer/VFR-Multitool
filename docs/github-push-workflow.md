@@ -77,6 +77,20 @@ absichtlich und einzeln mit `git add -f <datei>` gestaged werden. Vor jedem Comm
 den staged Diff mit `git diff --cached --stat` und bei Bedarf mit
 `git diff --cached -- <datei>` kontrollieren.
 
+### Pruefung gegen private Daten
+
+Das Repo ist oeffentlich, und GitHub behaelt jeden Push im Verlauf. Vor jedem Push prueft
+`tools/check-public-files.mjs` die neuen Commits auf Schluessel, Benutzerordner, private
+Mailadressen und lokale Dateien. Einmal pro Klon einrichten:
+
+```bash
+node tools/check-public-files.mjs --install
+```
+
+Bei einem Fund den Commit bereinigen, nicht mit `--no-verify` umgehen. Keine Namen, Pilot-IDs
+oder PINs von Testern in Code, Tests, Doku oder Commit-Texten; stattdessen „Tester“ bzw.
+Fantasiewerte. Beispielpfade mit `C:\Users\Pilot` schreiben.
+
 ## 1c) Tile-Workbench-Branch
 
 Die Tile-Workbench pusht Tile-Daten nicht direkt nach `origin/main`, sondern nach
@@ -352,7 +366,7 @@ uncommittet im Hauptordner, waehrend ein anderer dort nachziehen wollte; ein Tra
 kam parallel. Deshalb gilt:
 
 1. **Eigene Arbeit in einem eigenen Worktree**, nicht uncommittet im Hauptordner
-   (`/Users/jofaist/Projekte/GA-Dispatcher-Alpha`, seit 05.11.2026; der alte iCloud-Ordner
+   (`~/Projekte/GA-Dispatcher-Alpha`, seit 05.11.2026; der alte iCloud-Ordner
    `~/Desktop/GA dispatcher alpha` ist nur noch Backup). Wer doch im Hauptordner arbeitet, committet
    und pusht seine Dateien, bevor er die Arbeit abgibt, oder sagt dem User ausdruecklich,
    welche Dateien offen liegen bleiben.

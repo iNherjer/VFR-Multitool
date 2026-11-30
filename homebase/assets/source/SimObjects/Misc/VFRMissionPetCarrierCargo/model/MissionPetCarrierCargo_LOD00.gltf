@@ -14,7 +14,7 @@
         "homebase_asset_version": "1.0.2",
         "homebase_catalog_group": "Missionsfracht",
         "homebase_master_source": "C:\\RohDaten\\VFR-Multitool-Homebase-Asset-Publisher\\asset-library\\VFRMissionPetCarrierCargo\\editable-source\\MissionPetCarrierCargo.blend",
-        "homebase_publisher_handoff": "C:\\Users\\einhe\\Desktop\\VFR-Multitool-Homebase-Prototype-v0.2.1\\VFR-Multitool-Homebase-Prototype-v0.2.1\\Quellen\\VFRMissionPetCarrierCargo",
+        "homebase_publisher_handoff": "C:\\Users\\pilot\\Desktop\\VFR-Multitool-Homebase-Prototype-v0.2.1\\VFR-Multitool-Homebase-Prototype-v0.2.1\\Quellen\\VFRMissionPetCarrierCargo",
         "homebase_placeable": false,
         "workbench_visible": false,
         "mission_spawnable": true,
@@ -24,7 +24,7 @@
         "origin_contract": "centered on footprint with origin at ground",
         "grid_contract": "all door and roof rods terminate on their mathematically shared rounded frame centerlines",
         "contact_contract": "all bars frames latches handle feet and shell parts overlap their supports; no floating parts",
-        "reference_image": "C:\\Users\\einhe\\Desktop\\dehner-tiertransportbox-hunde-transportbox-katzen-transportbox-robbi-35-x-37-x-57-cm-komfortabler-transport-fur-haustiere.jpg",
+        "reference_image": "C:\\Users\\pilot\\Desktop\\dehner-tiertransportbox-hunde-transportbox-katzen-transportbox-robbi-35-x-37-x-57-cm-komfortabler-transport-fur-haustiere.jpg",
         "dimensions_m": "approximately 0.36 x 0.58 x 0.48 including handle"
       },
       "name": "Scene",

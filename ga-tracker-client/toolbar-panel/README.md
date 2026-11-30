@@ -85,7 +85,7 @@ node --test panel.test.cjs
 ## Installation und Test
 
 Am 14.09.2026 um 08:29 Europe/Berlin bei geschlossenem MSFS installiert nach:
-`C:\Users\einhe\AppData\Roaming\Microsoft Flight Simulator 2024\Packages\Community2024\vfr-multitool-toolbar-panel`.
+`C:\Users\pilot\AppData\Roaming\Microsoft Flight Simulator 2024\Packages\Community2024\vfr-multitool-toolbar-panel`.
 Alle sieben installierten Dateihashes stimmen mit dem SDK-Paket ueberein.
 Der gesamte vorhandene EFB-Paketbestand wurde vor/nach der Installation
 verglichen und blieb hashgleich. Installationsnachweis: `build-logs/install-v020.json`.

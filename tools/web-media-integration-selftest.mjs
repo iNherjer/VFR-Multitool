@@ -4,7 +4,7 @@ import http from 'node:http';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
-const {chromium}=require(process.env.GA_PLAYWRIGHT_MODULE||'/Users/jofaist/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require(process.env.GA_PLAYWRIGHT_MODULE||require('node:os').homedir()+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const {createMediaServer}=require('../ga-tracker-client/desktop/lib/media-server');
 const {createMediaBridge}=require('../ga-tracker-client/tracker-media-bridge');
 const {createMediaRelay}=require('../ga-tracker-client/tracker-media-core');

@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const require=createRequire(import.meta.url);
-const {chromium}=require(process.env.GA_PLAYWRIGHT_MODULE||'/Users/jofaist/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require(process.env.GA_PLAYWRIGHT_MODULE||require('node:os').homedir()+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const {createTrackerEfbHttpServer,createTrackerEfbHttpHello}=require('../ga-tracker-client/tracker-efb-http-server');
 const {createTrackerCockpitControl}=require('../ga-tracker-client/tracker-cockpit-control-core');
 const {createMediaServer}=require('../ga-tracker-client/desktop/lib/media-server');

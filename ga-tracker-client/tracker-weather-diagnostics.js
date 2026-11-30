@@ -1,7 +1,7 @@
 'use strict';
 // Weather diagnostics for the tracker log: what the simulator really reports, next to
-// the nearest real METAR, so wrong passenger remarks can be traced (26.11.2026: Orti
-// flew in fog, the simulator reported AMBIENT VISIBILITY 138.6 km, the passenger praised
+// the nearest real METAR, so wrong passenger remarks can be traced (26.11.2026: a
+// tester flew in fog, the simulator reported AMBIENT VISIBILITY 138.6 km, the passenger praised
 // the long view). Diagnostics only: nothing here feeds voice, missions or the UI.
 //
 // SIM_WEATHER         every 60 s while a mission runs or the aircraft is airborne, and at

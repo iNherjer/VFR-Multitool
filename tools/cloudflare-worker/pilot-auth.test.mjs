@@ -35,33 +35,33 @@ async function call(env, path, options = {}) {
 }
 
 const kv = makeKv({
-  SALUD: JSON.stringify({ pin: "1138", syncId: "SALUD", flights: [] }),
+  DEMOX: JSON.stringify({ pin: "1357", syncId: "DEMOX", flights: [] }),
   PlayedByDemon: JSON.stringify({ pin: "2468", syncId: "PlayedByDemon", flights: [] }),
   GROUP_TEST: JSON.stringify({ members: [] }),
-  "homebase:SALUD": JSON.stringify({ baseRevision: 1 })
+  "homebase:DEMOX": JSON.stringify({ baseRevision: 1 })
 });
 const env = { GA_SYNC_KV: kv };
 
 const verified = await call(env, "/api/auth/verify", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ pilotId: "salud", pin: "1138" })
+  body: JSON.stringify({ pilotId: "demox", pin: "1357" })
 });
 assert.equal(verified.response.status, 200);
-assert.deepEqual(verified.body, { ok: true, pilotId: "SALUD" });
-assert.equal(verified.response.headers.get("X-Pilot-ID"), "SALUD");
-const saludAfterFirstLogin = JSON.parse(kv.store.get("SALUD"));
-assert.equal(saludAfterFirstLogin.lastAppSeenDay, new Date().toISOString().slice(0, 10));
-assert.ok(Number.isFinite(saludAfterFirstLogin.lastAppSeen));
-const saludWritesAfterFirstLogin = kv.putCalls.filter(key => key === "SALUD").length;
+assert.deepEqual(verified.body, { ok: true, pilotId: "DEMOX" });
+assert.equal(verified.response.headers.get("X-Pilot-ID"), "DEMOX");
+const demoxAfterFirstLogin = JSON.parse(kv.store.get("DEMOX"));
+assert.equal(demoxAfterFirstLogin.lastAppSeenDay, new Date().toISOString().slice(0, 10));
+assert.ok(Number.isFinite(demoxAfterFirstLogin.lastAppSeen));
+const demoxWritesAfterFirstLogin = kv.putCalls.filter(key => key === "DEMOX").length;
 
 const verifiedAgain = await call(env, "/api/auth/verify", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ pilotId: "SALUD", pin: "1138" })
+  body: JSON.stringify({ pilotId: "DEMOX", pin: "1357" })
 });
 assert.equal(verifiedAgain.response.status, 200);
-assert.equal(kv.putCalls.filter(key => key === "SALUD").length, saludWritesAfterFirstLogin);
+assert.equal(kv.putCalls.filter(key => key === "DEMOX").length, demoxWritesAfterFirstLogin);
 
 const mixedCase = await call(env, "/api/auth/verify", {
   method: "POST",
@@ -74,7 +74,7 @@ assert.equal(mixedCase.body.pilotId, "PlayedByDemon");
 const wrongPin = await call(env, "/api/auth/verify", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ pilotId: "SaLuD", pin: "0000" })
+  body: JSON.stringify({ pilotId: "DeMoX", pin: "0000" })
 });
 assert.equal(wrongPin.response.status, 401);
 assert.equal(wrongPin.body.code, "pin_invalid");
@@ -82,25 +82,25 @@ assert.equal(wrongPin.body.code, "pin_invalid");
 const missing = await call(env, "/api/auth/verify", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ pilotId: "unknown", pin: "1138" })
+  body: JSON.stringify({ pilotId: "unknown", pin: "1357" })
 });
 assert.equal(missing.response.status, 404);
 assert.equal(missing.body.code, "pilot_not_found");
 
-const syncGet = await call(env, "/api/sync/sAlUd?pin=1138");
+const syncGet = await call(env, "/api/sync/dEmOx?pin=1357");
 assert.equal(syncGet.response.status, 200);
-assert.equal(syncGet.response.headers.get("X-Pilot-ID"), "SALUD");
-assert.equal(syncGet.body.syncId, "SALUD");
+assert.equal(syncGet.response.headers.get("X-Pilot-ID"), "DEMOX");
+assert.equal(syncGet.body.syncId, "DEMOX");
 
-const syncUpdate = await call(env, "/api/sync/SaLuD", {
+const syncUpdate = await call(env, "/api/sync/DeMoX", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ pin: "1138", flights: ["updated"] })
+  body: JSON.stringify({ pin: "1357", flights: ["updated"] })
 });
 assert.equal(syncUpdate.response.status, 200);
-assert.equal(syncUpdate.body.pilotId, "SALUD");
-assert.equal(kv.store.has("SaLuD"), false);
-assert.deepEqual(JSON.parse(kv.store.get("SALUD")).flights, ["updated"]);
+assert.equal(syncUpdate.body.pilotId, "DEMOX");
+assert.equal(kv.store.has("DeMoX"), false);
+assert.deepEqual(JSON.parse(kv.store.get("DEMOX")).flights, ["updated"]);
 
 const register = await call(env, "/api/sync/NewPilot", {
   method: "POST",
@@ -128,16 +128,16 @@ console.log("pilot auth tests ok");
 
 // A missing checklist key must not trigger the case-insensitive KV list search.
 {
-  const chkKv = makeKv({ SALUD: JSON.stringify({ pin: "1138", syncId: "SALUD" }) });
+  const chkKv = makeKv({ DEMOX: JSON.stringify({ pin: "1357", syncId: "DEMOX" }) });
   let listCalls = 0;
   const originalList = chkKv.list.bind(chkKv);
   chkKv.list = async (...args) => { listCalls++; return originalList(...args); };
-  const missingIndex = await call({ GA_SYNC_KV: chkKv }, "/api/sync/CHKIDX_SALUD?pin=1138");
+  const missingIndex = await call({ GA_SYNC_KV: chkKv }, "/api/sync/CHKIDX_DEMOX?pin=1357");
   assert.equal(missingIndex.response.status, 404);
-  const missingItem = await call({ GA_SYNC_KV: chkKv }, "/api/sync/CHK_SALUD_custom_1?pin=1138");
+  const missingItem = await call({ GA_SYNC_KV: chkKv }, "/api/sync/CHK_DEMOX_custom_1?pin=1357");
   assert.equal(missingItem.response.status, 404);
   assert.equal(listCalls, 0);
-  const missingPilot = await call({ GA_SYNC_KV: chkKv }, "/api/sync/salud?pin=1138");
+  const missingPilot = await call({ GA_SYNC_KV: chkKv }, "/api/sync/demox?pin=1357");
   assert.equal(missingPilot.response.status, 200);
   assert.equal(listCalls, 1);
 }
@@ -167,11 +167,11 @@ console.log("pilot auth tests ok");
 }
 
 // Crew-Pinnwand darf bis 1 MiB gross sein, Profile bleiben bei 256 KiB.
-const groupHeaders = { "Content-Type": "application/json", "X-Pilot-ID": "SALUD", "X-Pilot-PIN": "1138" };
+const groupHeaders = { "Content-Type": "application/json", "X-Pilot-ID": "DEMOX", "X-Pilot-PIN": "1357" };
 const groupBody = (bytes) => JSON.stringify({ members: [], notes: [{ id: 1, type: "flight", flightDataGz: "x".repeat(bytes) }] });
 const groupMid = await call(env, "/api/sync/GROUP_TEST", { method: "POST", headers: groupHeaders, body: groupBody(600 * 1024) });
 assert.equal(groupMid.response.status, 200);
 const groupTooBig = await call(env, "/api/sync/GROUP_TEST", { method: "POST", headers: groupHeaders, body: groupBody(1100 * 1024) });
 assert.equal(groupTooBig.response.status, 413);
-const profileTooBig = await call(env, "/api/sync/SALUD", { method: "POST", headers: groupHeaders, body: JSON.stringify({ pin: "1138", pad: "x".repeat(300 * 1024) }) });
+const profileTooBig = await call(env, "/api/sync/DEMOX", { method: "POST", headers: groupHeaders, body: JSON.stringify({ pin: "1357", pad: "x".repeat(300 * 1024) }) });
 assert.equal(profileTooBig.response.status, 413);

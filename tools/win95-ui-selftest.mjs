@@ -4,7 +4,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),root=path.resolve(import.meta.dirname,'..');
-const {chromium}=require(process.env.GA_PLAYWRIGHT_MODULE||'/Users/jofaist/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require(process.env.GA_PLAYWRIGHT_MODULE||require('node:os').homedir()+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const efb=require('../ga-tracker-client/tracker-efb-web-client');
 const parser=require('../ga-tracker-client/node_modules/@babel/parser');
 const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');

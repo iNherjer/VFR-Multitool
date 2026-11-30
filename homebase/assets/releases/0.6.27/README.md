@@ -33,7 +33,7 @@ Die fünf Personen sind in den kanonischen Publisher importiert. Das offizielle 
 Das Pack ist im erkannten MSFS-2024-Community-Ordner installiert. Jede installierte Datei wurde gegen den SHA-256-Wert im Paketindex geprüft. Der lokale Tracker-Katalog steht auf 0.6.27 und enthält alle fünf Personen mit ihren Aussehensdaten. Gegenüber 0.6.26 sind nur die vorgesehenen Personen geändert oder hinzugekommen. Die bisherige Installation und der Tracker-Katalog sind gesichert.
 
 - Arbeits- und Prüfprotokolle liegen unter `C:/RohDaten/vfr-personen-sdk-20261124/`.
-- Das vorherige Pack liegt unter `C:/Users/einhe/AppData/Roaming/Microsoft Flight Simulator 2024/Packages/vfr-personen-backup-0.6.26-20261124/`.
+- Das vorherige Pack liegt unter `C:/Users/pilot/AppData/Roaming/Microsoft Flight Simulator 2024/Packages/vfr-personen-backup-0.6.26-20261124/`.
 - Der vorherige Tracker-Katalog liegt unter `C:/RohDaten/vfr-personen-sdk-20261124/previous-active-package-index.json`.
 - Die kanonischen Publisher-Daten samt Katalog vor dem Import liegen unter `C:/RohDaten/vfr-personen-sdk-20261124/publisher-before/`.
 

@@ -6,7 +6,7 @@
       "module": "gateway:CustomWebHook",
       "version": 1,
       "parameters": {
-        "hook": 2940002,
+        "hook": 0,
         "maxResults": 1
       },
       "mapper": {},
@@ -45,10 +45,10 @@
       "module": "google-email:sendAnEmail",
       "version": 4,
       "parameters": {
-        "__IMTCONN__": 7031113
+        "__IMTCONN__": 0
       },
       "mapper": {
-        "to": "serviert-fjorde.5f@icloud.com",
+        "to": "you@example.com",
         "subject": "{{1.mailDraft.subject}}",
         "bodyType": "collection",
         "contents": [

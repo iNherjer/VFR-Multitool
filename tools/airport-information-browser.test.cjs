@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {chromium}=require(process.env.GA_PLAYWRIGHT_MODULE||'/Users/jofaist/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require(process.env.GA_PLAYWRIGHT_MODULE||require('node:os').homedir()+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const root=path.resolve(__dirname,'..');
 test('real browser: generated paragraphs/source links restore, no HTML injection and no stale return target',async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.GA_BROWSER_CHANNEL?{channel:process.env.GA_BROWSER_CHANNEL}:{})});try{const page=await browser.newPage({viewport:{width:440,height:894}}),html=fs.readFileSync(path.join(root,'index.html'),'utf8');

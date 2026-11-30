@@ -3,7 +3,7 @@
 Der Tracker liefert EFB-Webassets mit Revision 66601. Der zugehörige Web-Cache ist v2566. Nur Diagnose:
 Passagier, Mission und Anzeige bleiben unverändert.
 
-Anlass: Orti flog am 26.11.2026 im Nebel. Der Sim meldete `AMBIENT VISIBILITY` 138,6 km, die
+Anlass: Ein Testflug am 26.11.2026 im Nebel. Der Sim meldete `AMBIENT VISIBILITY` 138,6 km, die
 Passagier-Bausteine machen daraus „Sicht 138.6 km (ausgezeichnet)“, und der Passagier lobte die Fernsicht.
 
 - **`SIM_WEATHER`** jede Minute bei Mission oder in der Luft, sofort bei Wechsel von Sichtband

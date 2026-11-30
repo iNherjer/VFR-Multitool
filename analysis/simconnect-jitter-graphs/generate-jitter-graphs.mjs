@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const inputDir = '/Users/jofaist/Library/CloudStorage/OneDrive-Persönlich/Simconnect jitter test';
+const inputDir = process.argv[2] || 'Simconnect jitter test';
 const outputDir = path.dirname(new URL(import.meta.url).pathname);
 
 const tests = [
