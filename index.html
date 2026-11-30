@@ -3008,10 +3008,11 @@
 <script defer src="checklists.js?v=efb-weather-drawer-20261124"></script>
 <script>
     const dwdAlphaOverride = new URLSearchParams(location.search).get('dwdAlpha');
-    const isAlphaPages = location.hostname === 'inherjer.github.io' &&
-        location.pathname.split('/')[1] === 'GA-Dispatcher-Alpha';
+    // Alpha and Stable read the same DWD tiles (published by the Alpha repository).
+    const isHostedPages = location.hostname === 'inherjer.github.io' &&
+        ['GA-Dispatcher-Alpha', 'VFR-Multitool'].includes(location.pathname.split('/')[1]);
     const hasLocalDwd = window.GA_DWD_WEATHER_URL === '/api/dwd-icon-eu';
-    if (dwdAlphaOverride !== '0' && (isAlphaPages || hasLocalDwd || dwdAlphaOverride === '1')) {
+    if (dwdAlphaOverride !== '0' && (isHostedPages || hasLocalDwd || dwdAlphaOverride === '1')) {
         window.GA_DWD_STATIC_URL = 'https://ga-dwd-alpha.einherjer.workers.dev';
     }
 </script>

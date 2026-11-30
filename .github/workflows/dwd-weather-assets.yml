@@ -22,7 +22,8 @@ concurrency:
 
 jobs:
   export:
-    if: github.event_name == 'workflow_dispatch' || vars.GA_DWD_STATIC_PUBLISH == 'true'
+    # Only here: the Stable and Beta repositories carry this file too and read the same tiles.
+    if: github.repository == 'iNherjer/GA-Dispatcher-Alpha' && (github.event_name == 'workflow_dispatch' || vars.GA_DWD_STATIC_PUBLISH == 'true')
     runs-on: ubuntu-latest
     # A new model run re-encodes the 14 UI hours (about 11-13 min); a forced
     # export of all 34 hours takes longer.
