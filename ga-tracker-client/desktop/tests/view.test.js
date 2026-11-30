@@ -51,14 +51,14 @@ test('the window never grows beyond a small screen and stays on it', () => {
   assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 1366 && bounds.y >= 25 && bounds.y + bounds.height <= 753);
 });
 
-test('view and setup guide are saved; existing pilots keep the compact window', () => {
+test('the large window is the default; a chosen view and the setup guide are saved', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tracker-view-'));
   const store = new TrackerConfigStore({ documentsDirectory: root, applicationDataDirectory: root, secureStorage: { isEncryptionAvailable: () => false } });
-  assert.equal(store.publicSettings().windowView, 'compact');
+  assert.equal(store.publicSettings().windowView, 'full');
   assert.equal(store.publicSettings().onboarding, '');
-  store.setWindowView('full');
+  store.setWindowView('compact');
   store.setOnboarding('skipped');
   store.setStartupPreferences({ startMinimized: true });
-  assert.deepEqual([store.publicSettings().windowView, store.publicSettings().onboarding], ['full', 'skipped']);
+  assert.deepEqual([store.publicSettings().windowView, store.publicSettings().onboarding], ['compact', 'skipped']);
   fs.rmSync(root, { recursive: true });
 });

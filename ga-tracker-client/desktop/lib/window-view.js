@@ -6,7 +6,8 @@ const WINDOW_VIEWS = Object.freeze({
 });
 
 function normalizeWindowView(value) {
-  return value === 'full' ? 'full' : 'compact';
+  // Large is the default; compact only when the pilot chose it.
+  return value === 'compact' ? 'compact' : 'full';
 }
 
 function clamp(value, low, high) {

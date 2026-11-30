@@ -350,7 +350,7 @@
   // Used by the setup guide: large while it is open, then back to the saved view.
   async function borrow(active) {
     forcedView = active ? 'full' : '';
-    const next = active ? 'full' : (state?.settings?.windowView === 'full' ? 'full' : 'compact');
+    const next = active ? 'full' : (state?.settings?.windowView === 'compact' ? 'compact' : 'full');
     if (next === view) return;
     applyView(next);
     await api.setWindowView(next, false);
@@ -376,7 +376,7 @@
   }
   function render(next) {
     state = next;
-    applyView(forcedView || (state?.settings?.windowView === 'full' ? 'full' : 'compact'));
+    applyView(forcedView || (state?.settings?.windowView === 'compact' ? 'compact' : 'full'));
     renderStatus();
   }
 

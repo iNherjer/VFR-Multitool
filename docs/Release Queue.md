@@ -27,6 +27,16 @@ liefert alles Offene mit aus.
 
 ## Offen
 
+### 2026-11-30 · Große Ansicht ist Standard
+
+- **Artefakt:** Desktop-App.
+- **Dateien:** `desktop/lib/window-view.js`, `desktop/ui/view.js`, `desktop/tests/view.test.js`.
+- **Was:** Ohne gespeicherte Wahl öffnet die Desktop-App die große Ansicht, auch bei bestehenden
+  Installationen. Wer ausdrücklich „Kompakte Ansicht“ gewählt hat, behält sie.
+- **Warum:** User-Entscheidung 30.11.2026 (in 1.7.0 war kompakt voreingestellt).
+- **Doku beim Release:** Voreinstellung in der Release-Doku der neuen Desktop-Version nennen.
+- **Prüfen im Feld:** Update von 1.7.0 ohne eigene Wahl, gespeicherte kompakte Wahl, Skalierung 125/150 %.
+
 ### 2026-11-30 · Hilfetexte Auto-Sync/Push/Pull und Rundgang-Stile im EFB
 
 - **Artefakt:** Tracker-EXE (EFB-Assets). Nur Kopien geteilter Web-Dateien, keine Eile.

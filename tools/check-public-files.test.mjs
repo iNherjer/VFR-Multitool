@@ -19,8 +19,16 @@ test('placeholders and ordinary text pass', () => {
 
 test('local private values are found next to pilot words only', () => {
   const kinds = (text, values) => findings('a.js', text, values).map((item) => item.kind);
-  assert.deepEqual(kinds("const PIN = '90210';", ['90210']), ['private PIN or value']);
-  assert.deepEqual(kinds("const PIN = '190210';", ['90210']), []);
+  assert.deepEqual(kinds("const PIN = 90210;", ['90210']), ['private PIN or value']);
+  assert.deepEqual(kinds("const PIN = 190210;", ['90210']), []);
   assert.deepEqual(kinds('elevation 90210', ['90210']), []);
-  assert.deepEqual(kinds("const PIN = '90210';", []), []);
+  assert.deepEqual(kinds("const PIN = 90210;", []), []);
+});
+
+test('an unknown PIN in code is found, invented example PINs and other numbers pass', () => {
+  const pin = '73' + '19' + '04';
+  assert.deepEqual(kinds('const ' + 'PIN = "' + pin + '";'), ['PIN in code (real? invented ones belong in EXAMPLE_PINS)']);
+  assert.deepEqual(kinds('{ "pin' + '": "' + pin + '" }').length, 1);
+  assert.deepEqual(kinds('const ' + 'PIN = "1234"; const altitude = "' + pin + '";'), []);
+  assert.deepEqual(kinds('', 'ga-tracker-client/sim-test.js'), ['private file']);
 });

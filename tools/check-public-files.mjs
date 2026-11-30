@@ -20,9 +20,11 @@ const SECRETS = [
 ];
 // Placeholder names that may appear in paths of examples and tests.
 const SAFE_USERS = new Set(['pilot', 'x', 'me', 'deinname', 'user', 'name', 'runner', 'public', 'test', 'tester', 'example']);
-const PRIVATE_FILES = /(^|\/)(\.claude|\.codex|\.wrangler|node_modules)\/|(^|\/)(key\.env[^/]*|\.env(?!\.example)[^/]*|tracker-config\.json|\.DS_Store|desktop-settings\.json)$|^analysis\/local-backups\//;
+const PRIVATE_FILES = /(^|\/)(\.claude|\.codex|\.wrangler|node_modules)\/|(^|\/)(sim-test\.js|private-values|key\.env[^/]*|\.env(?!\.example)[^/]*|tracker-config\.json|\.DS_Store|desktop-settings\.json)$|^analysis\/local-backups\//;
 const BINARY = /\.(png|jpe?g|webp|gif|ico|mp3|m4a|wav|aiff|zip|gz|exe|bin|ttf|woff2?|dds|ktx2|pdf|wasm)$/i;
 
+// Invented PINs of tests and examples. A PIN in code that is not listed here stops the push.
+const EXAMPLE_PINS = new Set(['0000', '0003', '0004', '1000', '1111', '1234', '123456', '1357', '190210', '2000', '2222', '2468', '3333', '4321', '4444', '4711', '5555', '654321', '6666', '8642', '90210', '9999']);
 // Real PINs and similar, one value per line in .git/private-values: local only, never committed.
 function localPrivateValues() {
   try {
@@ -37,6 +39,9 @@ export function findings(file, text, privateValues = PRIVATE_VALUES) {
   const result = [];
   if (PRIVATE_FILES.test(file)) result.push({ file, line: 1, kind: 'private file' });
   text.split('\n').forEach((line, index) => {
+    if (line.length < 2000) for (const match of line.matchAll(/pin["']?\s*[:=,]\s*["'`](\d{4,8})["'`]/gi)) {
+      if (!EXAMPLE_PINS.has(match[1])) { result.push({ file, line: index + 1, kind: 'PIN in code (real? invented ones belong in EXAMPLE_PINS)' }); break; }
+    }
     // Very long lines are data files (airports, cities), where such numbers are elevations or counts.
     if (line.length < 2000 && /pin|pilot|sync_?id|relay/i.test(line) && values.some((pattern) => pattern.test(line))) result.push({ file, line: index + 1, kind: 'private PIN or value' });
     for (const [kind, pattern] of SECRETS) if (pattern.test(line)) result.push({ file, line: index + 1, kind });
@@ -77,6 +82,7 @@ function checkPush() {
     let range = [local, '--not', `--remotes=${remote}`];
     if (remoteSha && !/^0+$/.test(remoteSha)) { try { git('cat-file', '-e', remoteSha); range = [`${remoteSha}..${local}`, '--not', '--remotes']; } catch (_) { /* unknown here */ } }
     for (const commit of git('rev-list', ...range).toString().split('\n').filter(Boolean)) {
+      found.push(...findings(`commit message ${commit.slice(0, 9)}`, git('log', '-1', '--format=%B', commit).toString()));
       const files = git('diff-tree', '--root', '--no-commit-id', '--name-only', '-r', '-z', '--diff-filter=AM', commit).toString().split('\0');
       found.push(...check(commit, files));
     }
