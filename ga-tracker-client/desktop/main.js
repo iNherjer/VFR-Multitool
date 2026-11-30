@@ -8,6 +8,7 @@ const {
   Menu,
   nativeImage,
   safeStorage,
+  screen,
   shell,
   Tray
 } = require('electron');
@@ -20,6 +21,8 @@ const {
   runtimeChannelDefinition,
   runtimeRootForChannel
 } = require('./lib/runtime-channel');
+const { helpLink } = require('./lib/help-links');
+const { applyWindowView, normalizeWindowView, windowViewSize } = require('./lib/window-view');
 const { startupDecision } = require('./lib/startup-policy');
 const { verifyCredentials } = require('./lib/auth-client');
 const { AutostartLauncher } = require('./lib/autostart-launcher');
@@ -306,10 +309,7 @@ function showWindow() {
 
 function createWindow({ showOnReady = true } = {}) {
   mainWindow = new BrowserWindow({
-    width: 520,
-    height: 840,
-    minWidth: 460,
-    minHeight: 680,
+    ...windowViewSize(configStore.publicSettings().windowView, screen.getPrimaryDisplay().workArea),
     show: false,
     backgroundColor: '#07111d',
     icon: iconPath(),
@@ -691,6 +691,26 @@ function registerIpc() {
     } catch (error) {
       return { ok: false, message: String(error?.message || error) };
     }
+  });
+  // remember=false: the setup guide borrows the large window without changing the saved view.
+  ipcMain.handle('window:set-view', (_event, payload) => {
+    const view = normalizeWindowView(payload?.view);
+    if (payload?.remember !== false) configStore.setWindowView(view);
+    if (mainWindow && !mainWindow.isDestroyed()) applyWindowView(mainWindow, view, screen);
+    broadcastState();
+    return { ok: true, view };
+  });
+  ipcMain.handle('settings:set-onboarding', (_event, payload) => {
+    configStore.setOnboarding(payload?.result);
+    broadcastState();
+    return { ok: true };
+  });
+  ipcMain.handle('system:open-help-link', async (_event, payload) => {
+    const settings = configStore.publicSettings();
+    const url = helpLink(payload?.name, { channel: settings.runtimeChannel, language: settings.uiLanguage });
+    if (!url) return { ok: false };
+    await shell.openExternal(url);
+    return { ok: true };
   });
   ipcMain.handle('system:open-data-folder', async () => {
     const error = await shell.openPath(configStore.dataDirectory);

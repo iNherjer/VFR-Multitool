@@ -76,7 +76,7 @@
 <ol>
 <li>Eine eigene, eindeutige Pilot-ID und eine PIN eintragen.</li>
 <li><strong>Login</strong> anklicken. Eine noch freie ID wird dabei registriert; für eine vorhandene ID brauchst du deren PIN.</li>
-<li><strong>Auto-Sync</strong> aktivieren, wenn gespeicherte Inhalte automatisch abgeglichen werden sollen.</li>
+<li><strong>Auto-Sync</strong> ist von Anfang an eingeschaltet und gleicht gespeicherte Inhalte von selbst ab.</li>
 <li>Auf Tablet, Zweitgerät und im Tracker dieselbe ID und PIN verwenden.</li>
 </ol>
 <p><strong>Push</strong> schreibt den aktuellen Stand in die Cloud. <strong>Pull</strong> holt den Cloud-Stand auf das Gerät. Bei unterschiedlichen Ständen zuerst prüfen, welches Gerät die gewünschten Daten enthält.</p>
@@ -94,7 +94,7 @@
 <p>Die Anbieter regeln Kontingente und Abrechnung. KI-Briefings und KI-Stimmen können getrennten Verbrauch verursachen. Prüfe die Nutzung beim Anbieter; ein Chat-Login allein ersetzt keinen API-Key.</p>
 <h3 id="warum-schlussel-und-anmeldung-im-tracker-erneut-eintragen">Warum Schlüssel und Anmeldung im Tracker erneut eintragen?</h3>
 <p>Die <strong>Pilot-ID + PIN</strong> ordnen die Verbindung deinem Piloten zu. Der <strong>Web-API-Key</strong> ermöglicht KI-Briefings im jeweiligen Browser. Der <strong>Voice-Key im Tracker</strong> ermöglicht die zentrale KI-Sprachausgabe, auch für EFB und Toolbar.</p>
-<p>Browser und Tracker speichern diese Zugänge getrennt. Der Web-Key wird nicht über dein Pilotenprofil synchronisiert. Auf einem weiteren Web-Gerät trägst du ihn erneut ein. Der Startdialog bietet an, ihn für weitere Besuche auf diesem Gerät zu merken; lokaler Website-Speicher ist nicht verschlüsselt. Der Tracker schützt seinen gespeicherten Voice-Key mit deinem Windows-Konto.</p>
+<p>Browser und Tracker speichern diese Zugänge getrennt. Der Web-Key wird nicht über dein Pilotenprofil synchronisiert. Auf einem weiteren Web-Gerät trägst du ihn erneut ein. Die Einrichtung bietet direkt nach dem Speichern an, ihn zu kopieren oder als Textdatei zu sichern. Die Datei enthält den Schlüssel lesbar: nur auf dem eigenen Gerät ablegen und danach löschen. Der Startdialog bietet an, ihn für weitere Besuche auf diesem Gerät zu merken; lokaler Website-Speicher ist nicht verschlüsselt. Der Tracker schützt seinen gespeicherten Voice-Key mit deinem Windows-Konto.</p>
 <p>Teile PIN und API-Keys nicht über Pinnwände oder Screenshots. Die für KI-Anfragen benötigten Inhalte werden an deinen ausgewählten Anbieter gesendet.</p>
 </section>
 <section class="chapter" id="3-flugzeug-darstellung-und-flugplatzsuche" aria-labelledby="3-flugzeug-darstellung-und-flugplatzsuche-titel"><h2 id="3-flugzeug-darstellung-und-flugplatzsuche-titel">3. Flugzeug, Darstellung und Flugplatzsuche</h2>
@@ -308,6 +308,7 @@
 <section class="chapter" id="12-tracker-autostart-und-updates" aria-labelledby="12-tracker-autostart-und-updates-titel"><h2 id="12-tracker-autostart-und-updates-titel">12. Tracker, Autostart und Updates</h2>
 <h3 id="installieren-und-verbinden">Installieren und verbinden</h3>
 <p>Den Windows-Tracker über den Download in <strong>Einstellungen → Pilot Identity &amp; Sync</strong> installieren. Das Programm lädt seine passende Tracker-Version und prüft Updates.</p>
+<p>Beim ersten Start führt die <strong>Einrichtung</strong> durch Schlüssel, Anmeldung und Zusatzpakete. Sie lässt sich überspringen und später erneut öffnen. Das Fenster gibt es <strong>kompakt</strong> oder in einer <strong>großen Ansicht</strong> mit Menü und Erklärungen; dort heißt das Modul Konto <strong>Anmeldung</strong>.</p>
 <p>Unter <strong>Konto</strong> dieselbe Pilot-ID und PIN wie in der Web-App eintragen, dann <strong>Prüfen &amp; verbinden</strong> wählen. Der Tracker prüft ein vorhandenes Profil; eine neue ID legst du zuerst in der Web-App über Login an.</p>
 <p>Der Tracker und die Web-App müssen zum selben Piloten angemeldet sein. Eine Desktop-App-Version, eine Tracker-Version und eine EFB-Paketversion sind unterschiedliche Bestandteile; sie müssen nicht dieselbe Versionsnummer tragen.</p>
 <h3 id="was-bedeuten-die-statusanzeigen">Was bedeuten die Statusanzeigen?</h3>
@@ -397,7 +398,7 @@
 <h3 id="crew-inhalt-oder-gespeicherte-daten-fehlen">Crew-Inhalt oder gespeicherte Daten fehlen</h3>
 <p>Richtige Pilot-ID, erfolgreiche Anmeldung, Auto-Sync und Crew-Code kontrollieren. Ein neues Crew Board kann noch leer sein. Vor einem manuellen Push/Pull klären, welcher Stand erhalten bleiben soll. Browserdaten oder App-Caches nicht vorschnell löschen.</p>
 <h3 id="hilfe-und-ruckmeldung">Hilfe und Rückmeldung</h3>
-<p>Die <a href="onboarding.html">geführte Einrichtung</a> erklärt die ersten Schritte. Das integrierte <strong>Tutorial</strong> bleibt über die App erreichbar. <strong>Problem melden</strong> öffnet das <a href="testboard.html">Testboard</a> mit Pilot-ID, Gerätedaten und Debug-Log; gesendet wird erst, wenn du dort auf Senden drückst. Ohne Pilot-ID entsteht wie bisher ein E-Mail-Entwurf. Für Ideen und Fragen gibt es die <a href="https://discord.gg/xzXQXey2N8" target="_blank" rel="noopener noreferrer">Discord-Community</a>.</p>
+<p>Die <a href="onboarding.html">geführte Einrichtung</a> erklärt die ersten Schritte. In der App findest du ganz unten die <strong>Einrichtung</strong> und den <strong>Rundgang</strong>. <strong>Problem melden</strong> öffnet das <a href="testboard.html">Testboard</a> mit Pilot-ID, Gerätedaten und Debug-Log; gesendet wird erst, wenn du dort auf Senden drückst. Ohne Pilot-ID entsteht wie bisher ein E-Mail-Entwurf. Für Ideen und Fragen gibt es die <a href="https://discord.gg/xzXQXey2N8" target="_blank" rel="noopener noreferrer">Discord-Community</a>.</p>
 <h3 id="datenquellen-und-grenzen">Datenquellen und Grenzen</h3>
 <p>Je nach Funktion werden eigene Flugplatzdaten, Karten, OpenAIP-/Aero-Daten, Wetterquellen, VFR-/DWD-Daten, Ortsinformationen, Sim-Daten und optionale KI-Antworten verwendet. Quellen und rechtliche Hinweise findest du unter <a href="legal.html#daten-lizenzen">Daten &amp; Lizenzen</a>.</p>
 <ul>

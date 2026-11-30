@@ -2,17 +2,7 @@
     // UI language (i18n-core.js): _tutT = exact German sentence, _tutK = key with German fallback.
     function _tutT(text) { return window.GAI18n ? window.GAI18n.phrase(text) : text; }
     function _tutK(key, german, vars) { return window.GAI18n ? window.GAI18n.t(key, vars, german) : german; }
-    const TUTORIAL_STEP_KEYS = ['welcome', 'settingsMenu', 'designs', 'pilotId', 'cloud', 'apiKey', 'tracker', 'startDest',
-        'distance', 'missionType', 'aircraft', 'generate', 'briefing', 'briefingSave', 'pinboard', 'missionReset',
-        'mapTable', 'sideMenu', 'displayMenu', 'draw', 'voice', 'reopen'];
-    // Title and body per step in the UI language; the German text in buildSteps() is the fallback.
-    function localizeSteps(steps) {
-        return steps.map((step, i) => {
-            const key = TUTORIAL_STEP_KEYS[i];
-            if (!key) return step;
-            return { ...step, title: _tutT(step.title), body: _tutK(`tutorial.step.${key}`, step.body) };
-        });
-    }
+    const L = (de, en) => (window.GAI18n && window.GAI18n.getLanguage() === 'en' ? en : de);
     const TUTORIAL_SEEN_KEY = 'ga_onboarding_seen_v1';
     const TUTORIAL_LAST_STEP_KEY = 'ga_onboarding_last_step_v1';
 
@@ -22,7 +12,8 @@
         index: 0,
         cleanup: [],
         previousUiState: null,
-        demoBriefing: null
+        demoBriefing: null,
+        ticket: 0
     };
 
     const BRIEFING_DEMO_IDS = [
@@ -54,25 +45,12 @@
         return fallback;
     }
 
-    function ensureSettingsOpen() {
-        const shell = document.querySelector('.settings-shell');
-        const open = !!(shell && shell.classList.contains('is-open'));
-        if (open) return;
-        if (typeof window.setSettingsPanelOpen === 'function') {
-            window.setSettingsPanelOpen(true);
-            return;
-        }
-        if (typeof window.toggleSettingsPanel === 'function') {
-            window.toggleSettingsPanel();
-        }
-    }
-
     function ensureSettingsClosed() {
         const shell = document.querySelector('.settings-shell');
         const open = !!(shell && shell.classList.contains('is-open'));
         if (!open) return;
         if (typeof window.setSettingsPanelOpen === 'function') {
-            window.setSettingsPanelOpen(false);
+            window.setSettingsPanelOpen(false, false);
             return;
         }
         if (typeof window.toggleSettingsPanel === 'function') {
@@ -131,8 +109,8 @@
             if (el) el.innerHTML = html;
         };
 
-        setHtml('mTitle', _tutT('🧪 Demo Briefing (Tutorial)'));
-        setText('mStory', _tutT('Dieses Demo-Briefing wird nur im Tutorial angezeigt und danach wieder entfernt.'));
+        setHtml('mTitle', L('Beispielauftrag', 'Example mission'));
+        setText('mStory', L('Drei Freunde möchten einen Tag am Bodensee verbringen. Du fliegst sie hin. Dieser Beispielauftrag gehört zum Rundgang und verschwindet danach wieder.', 'Three friends want to spend a day at Lake Constance. You fly them there. This example mission belongs to the tour and disappears afterwards.'));
         setText('mDepICAO', 'EDTW');
         setText('mDepName', 'Wing Field');
         setText('mDepCoords', '48.02, 8.53');
@@ -141,12 +119,13 @@
         setText('mDestName', 'Friedrichshafen');
         setText('mDestCoords', '47.67, 9.51');
         setText('mDestRwy', 'RWY 06/24');
-        setText('mPay', '4 PAX');
+        setText('mPay', '3 PAX');
         setText('mWeight', '~ 240 kg');
         setText('mDistNote', '82 NM');
         setText('mHeadingNote', _tutK('tutorial.demoHeading', 'Kurs 132°'));
         setText('mETENote', '0h 43m');
         box.style.display = 'block';
+        window.gaBriefingEnvelope?.receive();
     }
 
     function deactivateTutorialDemoBriefing() {
@@ -162,6 +141,7 @@
         });
         if (box) box.style.display = snap.boxDisplay;
         state.demoBriefing = null;
+        window.gaBriefingEnvelope?.receive();
     }
 
     function syncBriefingModeForStep(step) {
@@ -224,299 +204,152 @@
         }
     }
 
+    function toMain() {
+        ensureMapClosed();
+        ensurePinboardClosed();
+        ensureSettingsClosed();
+    }
+
+    // Menus that open a moment after the map; dropped when the pilot has already moved on.
+    function later(run, delay) {
+        const ticket = state.ticket;
+        setTimeout(() => { if (state.active && ticket === state.ticket) run(); }, delay);
+    }
+
+    const briefingOpen = () => document.getElementById('briefingEnvelope')?.classList.contains('is-open');
+    const briefingMoving = () => document.getElementById('briefingEnvelope')?.classList.contains('is-moving');
+    function openBriefing() {
+        if (!briefingOpen()) later(() => window.gaBriefingEnvelope?.open(), 150);
+    }
+    function closeBriefing() {
+        if (briefingOpen()) window.gaBriefingEnvelope?.close();
+    }
+    const briefingReady = () => !window.gaBriefingEnvelope || (briefingOpen() && !briefingMoving() && isElementVisible(document.getElementById('notePage1')));
+
     function buildSteps() {
         return [
             {
-                title: 'Willkommen',
+                title: L(`Dein Rundgang`, `Your tour`),
                 selector: '#mainTitle',
-                body: `
-                    <p>Dieses Tutorial zeigt dir den schnellen Setup-Weg. Du kannst das Tool aber auch <strong>ohne Setup</strong> direkt nutzen.</p>
-                    <p>Cloud-Sync, KI-Funktionen und Live-Tracker sind optional und aktivieren nur zusätzliche Features.</p>
-                `,
-                beforeEnter: () => {
-                    ensurePinboardClosed();
-                    ensureMapClosed();
-                    ensureSettingsClosed();
-                }
+                body: L(`<p>Wir gehen einmal gemeinsam durch: vom ersten Wunsch bis zum fertigen Auftrag und weiter zur Karte.</p><p>Mit <strong>Weiter</strong> und <strong>Zurück</strong> blätterst du. Du kannst jederzeit aufhören und später weitermachen.</p>`,
+                    `<p>Let’s walk through together: from your first wish to the finished mission and on to the map.</p><p>Page with <strong>Next</strong> and <strong>Back</strong>. You can stop at any time and continue later.</p>`),
+                beforeEnter: toMain
             },
             {
-                title: 'Einstellungs-Menü',
-                selector: '#settingsToggleBtn',
-                body: `
-                    <p>Hier findest du alle zentralen Einstellungen.</p>
-                    <p>Klicke auf <strong>⚙️ Einstellungen</strong>, um Setup, Sync, API-Key und Design zu öffnen.</p>
-                `
+                title: L(`Wo geht es los?`, `Where do you start?`),
+                selector: ['#startLoc', '#destLoc', '#startLocRadio', '#destLocRadio', '#opsDepInput', '#opsDestInput'],
+                union: true,
+                body: L(`<p>Trage hier deinen <strong>Startplatz</strong> ein, zum Beispiel den Flugplatz in deiner Nähe. Name oder Kürzel genügt.</p><p>Das <strong>Ziel</strong> darf leer bleiben. Dann suchen wir dir ein passendes aus.</p>`,
+                    `<p>Enter your <strong>departure airfield</strong> here, for example the one near you. Name or code is enough.</p><p>The <strong>destination</strong> may stay empty. Then we pick a suitable one for you.</p>`),
+                beforeEnter: toMain
             },
             {
-                title: 'Designs',
-                selector: '.settings-theme-section',
-                windowPlacement: 'top-left',
-                body: `
-                    <p>Im Bereich <strong>Darstellung</strong> kannst du zwischen mehreren Looks wechseln: Modern, Analog, NavCom und Ops 1940.</p>
-                    <p>Teste die Themes direkt hier im Tutorial.</p>
-                `,
-                beforeEnter: () => {
-                    ensureSettingsOpen();
-                }
-            },
-            {
-                title: 'Pilot-ID & PIN',
-                selector: '#syncIdInput',
-                body: `
-                    <p>Die <strong>Pilot-ID + PIN</strong> nutzt du auf allen Geräten, um sie miteinander zu verbinden.</p>
-                    <p>Damit funktionieren später <strong>Push</strong> und <strong>Pull</strong> über die Cloud.</p>
-                    <div id="gaTutSyncBuilder" class="ga-tut-inline-box">
-                        <label for="gaTutPilotId">Pilot-ID (optional)</label>
-                        <input id="gaTutPilotId" type="text" maxlength="24" placeholder="z.B. PILOT-4721">
-                        <label for="gaTutPilotPin">PIN (optional)</label>
-                        <input id="gaTutPilotPin" type="text" maxlength="8" placeholder="4-8 Zeichen">
-                        <div class="ga-tut-inline-actions">
-                            <button type="button" id="gaTutGenerateSyncBtn">Zufällig erzeugen</button>
-                            <button type="button" id="gaTutApplySyncBtn">In Felder übernehmen</button>
-                        </div>
-                        <div id="gaTutSyncMsg" class="ga-tut-inline-msg">Du kannst den Schritt auch überspringen.</div>
-                    </div>
-                `,
-                beforeEnter: () => {
-                    ensureSettingsOpen();
-                },
-                afterRender: bindSyncBuilder
-            },
-            {
-                title: 'Cloud Push/Pull',
-                selector: '#cloudPushBtn',
-                body: `
-                    <p>Mit <strong>☁️ Push</strong> lädst du deinen aktuellen Stand hoch, mit <strong>📥 Pull</strong> holst du ihn auf anderen Geräten.</p>
-                    <p>Du meldest dich pro Gerät mit derselben Pilot-ID + PIN an.</p>
-                `,
-                beforeEnter: () => {
-                    ensureSettingsOpen();
-                }
-            },
-            {
-                title: 'API-Key für KI',
-                selector: '#aiProviderSelect',
-                body: `
-                    <p>Für KI-Missionen wählst du Gemini oder OpenAI und trägst den passenden API-Key ein.</p>
-                    <p>Die Schlüssel werden lokal auf dem Gerät gespeichert.</p>
-                    <p><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Gemini-Key</a> · <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI-Key</a></p>
-                `,
-                beforeEnter: () => {
-                    ensureSettingsOpen();
-                }
-            },
-            {
-                title: 'Tracker für Windows',
-                selector: '.tracker-download a',
-                body: `
-                    <p>Lade hier den <strong>Tracker-Installer</strong> herunter und installiere das kleine Windows-Programm.</p>
-                    <p>Beim ersten Start lädt es die aktuelle Tracker-Runtime. Trage dort <strong>dieselbe Pilot-ID + PIN</strong> ein; danach kann der Tracker automatisch im Tray starten.</p>
-                `,
-                beforeEnter: () => {
-                    ensureSettingsOpen();
-                }
-            },
-            {
-                title: 'Start & Ziel',
-                selector: ['#startLoc', '#startLocRadio', '#opsDepInput'],
-                body: `
-                    <p>Hier legst du den <strong>Startplatz</strong> und optional den <strong>Zielplatz</strong> fest.</p>
-                    <p>Wenn das Zielfeld leer bleibt, wird beim Generieren ein passendes Ziel <strong>random</strong> gewählt.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensurePinboardClosed();
-                    ensureSettingsClosed();
-                }
-            },
-            {
-                title: 'Distanz, Richtung und Platztypen',
-                selector: ['#distRange', '#distRangeRadio', '#opsRangeSelect', '#dirPref', '#airportTypeFilterButton', '#airportTypeFilterRadioButton', '#opsAirportTypeButton'],
-                body: `
-                    <p>Über <strong>Distanz</strong> und <strong>Richtung</strong> steuerst du den Suchraum.</p>
-                    <p>Unter <strong>Platztypen</strong> kannst du mehrere Kategorien kombinieren, etwa Verkehrslandeplätze, GA-, Segelflug-, UL-, Heli- oder Militärplätze. DEP, DEST und automatisch erzeugte Ziele beachten diese Auswahl. Zivile Heliports erscheinen nur mit <strong>Heli</strong>; die Suche bleibt weltweit.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensurePinboardClosed();
-                    ensureSettingsClosed();
-                }
-            },
-            {
-                title: 'Mission Type',
+                title: L(`Was für ein Flug soll es sein?`, `What kind of flight?`),
                 selector: ['#targetType', '#targetTypeRadio', '#opsTypeSelect'],
-                body: `
-                    <p>Bei <strong>Typ</strong> wählst du z.B. <strong>APT</strong> (Flugplatz zu Flugplatz) oder <strong>POI</strong> (Rundflug/Ort).</p>
-                    <p>Je nach Picker-Modus sind zusätzlich Freeflight/Profil-Varianten möglich. Die groben Missionstypen regeln, ob eher klassischer Transfer, Rundflug oder freies Planen erzeugt wird.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensurePinboardClosed();
-                    ensureSettingsClosed();
-                }
+                body: L(`<p>Hier wählst du die Art des Flugs.</p><p><strong>APT</strong> bringt dich von einem Flugplatz zum anderen. Bei <strong>POI</strong> geht es zu einem besonderen Ort, zum Beispiel zum Fotografieren, und wieder zurück.</p>`,
+                    `<p>Choose the kind of flight here.</p><p><strong>APT</strong> takes you from one airfield to another. <strong>POI</strong> takes you to a special place, for example to take photos, and back again.</p>`),
+                beforeEnter: toMain
             },
             {
-                title: 'Flugzeug-Parameter',
-                selector: ['#gphSlider', '#tasSlider', '#maxSeats', '#gphDragKnob', '#tasDragKnob', '.preset-row'],
-                body: `
-                    <p>Die Parameter <strong>Sitze, GPH, TAS, ALT und V/S</strong> fließen direkt in die Berechnung ein.</p>
-                    <p>Sie beeinflussen das Briefing, z.B. Nutzlast/Payload, ETE, Distanz- und Performance-Hinweise.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensurePinboardClosed();
-                    ensureSettingsClosed();
-                }
+                title: L(`Wie weit, und wohin?`, `How far, and where to?`),
+                selector: ['#distRange', '#distRangeRadio', '#opsRangeSelect', '#dirPref', '#airportTypeFilterButton', '#airportTypeFilterRadioButton', '#opsAirportTypeButton'],
+                union: true,
+                body: L(`<p>Mit <strong>Distanz</strong> und <strong>Richtung</strong> grenzt du ein, wo wir nach einem Ziel suchen.</p><p>Unter <strong>Platztypen</strong> bestimmst du, welche Flugplätze infrage kommen, zum Beispiel auch Segelflugplätze.</p>`,
+                    `<p>With <strong>distance</strong> and <strong>direction</strong> you narrow down where we look for a destination.</p><p>Under <strong>airfield types</strong> you decide which airfields are possible, for example gliding sites too.</p>`),
+                beforeEnter: toMain
             },
             {
-                title: 'Flug erstellen',
+                title: L(`Dein Flugzeug`, `Your aircraft`),
+                selector: ['.preset-row', '#maxSeats', '#tasSlider', '#gphSlider', '#tasDragKnob', '#gphDragKnob'],
+                body: L(`<p>Wähle dein Flugzeug über die Schnellwahl oder stelle die Werte selbst ein: Sitze, Geschwindigkeit (<strong>TAS</strong>) und Verbrauch (<strong>GPH</strong>).</p><p>Daraus berechnen wir Flugzeit, Treibstoff und wie viel du mitnehmen kannst.</p>`,
+                    `<p>Choose your aircraft with the quick buttons or set the values yourself: seats, speed (<strong>TAS</strong>) and fuel flow (<strong>GPH</strong>).</p><p>From this we calculate flight time, fuel and how much you can carry.</p>`),
+                beforeEnter: toMain
+            },
+            {
+                title: L(`Auftrag holen`, `Get a mission`),
                 selector: ['#generateBtn', '#radioGenerateBtn'],
-                body: `
-                    <p>Hier erzeugst du einen Flug mit oder ohne Mission.</p>
-                    <p>Danach kannst du den Stand per Push auf andere Geräte übertragen und dort per Pull laden.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensurePinboardClosed();
-                }
+                body: L(`<p>Ein Klick hier, und du bekommst einen Auftrag. Je nach Flugart kannst du vorher aus mehreren Vorschlägen wählen.</p><p>Für den Rundgang zeigen wir dir gleich ein Beispiel, du musst jetzt nichts anklicken.</p>`,
+                    `<p>One click here and you get a mission. Depending on the kind of flight you can choose from several suggestions first.</p><p>For the tour we show you an example next, you do not need to click anything now.</p>`),
+                beforeEnter: toMain
             },
             {
-                title: 'Briefing verstehen',
-                selector: ['#briefingBox', '#generateBtn', '#radioGenerateBtn'],
-                useDemoBriefing: true,
-                body: `
-                    <p>Im <strong>Briefing</strong> findest du alle wichtigen Fluginfos: Strecke, Kurs, ETE, Payload/Fracht, Wetter/Frequenzen und Missionsdetails.</p>
-                    <p>Wenn noch kein Flug erzeugt wurde, zeigt das Tutorial hier automatisch ein Demo-Briefing mit Beispielwerten.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensurePinboardClosed();
-                }
+                title: L(`Dein Auftrag kommt im Umschlag`, `Your mission comes in an envelope`),
+                selector: ['.briefing-envelope-trigger', '#briefingEnvelope', '#briefingBox'],
+                body: L(`<p>Im Umschlag liegt dein <strong>Briefing</strong>: alles, was du für den Flug wissen musst. <strong>Ein Klick auf den Umschlag</strong> öffnet ihn.</p><p>Beim nächsten Schritt öffnen wir ihn für dich.</p>`,
+                    `<p>The envelope holds your <strong>briefing</strong>: everything you need to know for the flight. <strong>A click on the envelope</strong> opens it.</p><p>In the next step we open it for you.</p>`),
+                useDemoBriefing: true, beforeEnter: () => { toMain(); closeBriefing(); }
             },
             {
-                title: 'Briefing speichern/exportieren',
-                selector: ['.briefing-pdf-pin', '.briefing-save-pin', '#importHubBtn'],
-                useDemoBriefing: true,
-                body: `
-                    <p>Im Briefing kannst du direkt <strong>PDF</strong> erstellen, Flüge an die <strong>Pinnwand</strong> pinnen oder über den Transfer-Hub exportieren/importieren.</p>
-                    <p>So sicherst du Flüge oder gibst sie auf andere Geräte weiter.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensurePinboardClosed();
-                }
+                title: L(`Das Briefing lesen`, `Reading the briefing`),
+                selector: ['#notePage1', '#notesStack', '#briefingBox'],
+                body: L(`<p>Hier stehen Geschichte, Strecke, Kurs, Flugzeit und Ladung. Klickst du auf den Stapel, blätterst du zur nächsten Seite mit Wetter und Platzinfos.</p><p>Mit der <strong>Büroklammer</strong> legst du alles wieder in den Umschlag.</p>`,
+                    `<p>Here you find the story, route, course, flight time and load. Click the stack to turn to the next page with weather and airfield info.</p><p>The <strong>paper clip</strong> puts everything back into the envelope.</p>`),
+                useDemoBriefing: true, readyWhen: briefingReady, beforeEnter: () => { toMain(); openBriefing(); }
             },
             {
-                title: 'Pinnwand & Gruppenpinnwand',
-                selector: '#tabGroup',
-                body: `
-                    <p>Auf der <strong>Pinnwand</strong> kannst du Notizen anlegen und Flüge dauerhaft speichern.</p>
-                    <p>Neben der privaten Pinnwand gibt es die <strong>Gruppenpinnwand</strong> für Crew-Sharing.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensureSettingsClosed();
-                    ensurePinboardOpen();
-                }
+                title: L(`Speichern und mitnehmen`, `Save and take along`),
+                selector: ['#notePage1 .briefing-save-pin', '#notePage1 .briefing-export-pin', '#notePage1 .briefing-pdf-pin'],
+                body: L(`<p>Oben auf dem geöffneten Briefing findest du drei Knöpfe:</p><p>📌 heftet den Flug an deine <strong>Pinnwand</strong>, damit du ihn später wiederfindest.<br>💾 gibt ihn weiter, zum Beispiel als <strong>Flugplan für den Simulator</strong> oder als Code für Freunde.<br>📄 macht daraus ein <strong>PDF</strong> zum Ausdrucken.</p>`,
+                    `<p>At the top of the open briefing you find three buttons:</p><p>📌 pins the flight to your <strong>pinboard</strong> so you can find it later.<br>💾 passes it on, for example as a <strong>flight plan for the simulator</strong> or as a code for friends.<br>📄 turns it into a <strong>PDF</strong> for printing.</p>`),
+                useDemoBriefing: true, union: true, pad: document.body.classList.contains('theme-ops1940') ? 30 : 10, readyWhen: briefingReady, beforeEnter: () => { toMain(); openBriefing(); }
             },
             {
-                title: 'Mission Start/Reset',
-                selector: '#missionResetBtn',
-                body: `
-                    <p>Missionen bleiben vorbereitet, bis du Boarding und Missionsstart bewusst auslöst.</p>
-                    <p>Mit Mission Reset setzt du Szene, Boarding und Status zurück.</p>
-                `,
-                beforeEnter: () => {
-                    ensurePinboardClosed();
-                    ensureMapClosed();
-                    ensureSettingsOpen();
-                }
+                title: L(`Deine Pinnwand`, `Your pinboard`),
+                selector: ['#tabGroup', '#tabPrivate'],
+                union: true,
+                body: L(`<p>Hier hängen deine gemerkten Flüge und Notizen. Unter <strong>Privat</strong> siehst nur du sie.</p><p>Auf der <strong>Crew-Pinnwand</strong> teilst du sie mit Freunden. Dafür braucht ihr einen gemeinsamen Crew-Code aus den Einstellungen.</p>`,
+                    `<p>Your saved flights and notes hang here. Under <strong>Private</strong> only you see them.</p><p>On the <strong>crew pinboard</strong> you share them with friends. For that you need a common crew code from the settings.</p>`),
+                beforeEnter: () => { ensureMapClosed(); ensureSettingsClosed(); ensurePinboardOpen(); }
             },
             {
-                title: 'Kartentisch = EFB',
+                title: L(`Der Kartentisch`, `The map table`),
                 selector: '#mapTableBtn',
-                body: `
-                    <p>Während des Flugs wird der Kartentisch zu deinem EFB mit vielen Live-Funktionen.</p>
-                    <p>Öffne den Kartentisch über diesen Button.</p>
-                `,
-                beforeEnter: () => {
-                    ensurePinboardClosed();
-                    ensureSettingsClosed();
-                }
+                body: L(`<p>Über diesen Knopf kommst du zum <strong>Kartentisch</strong>. Er begleitet dich während des Flugs: mit Karte, Route, Wetter und deiner Position.</p><p>Wir öffnen ihn jetzt für dich.</p>`,
+                    `<p>This button takes you to the <strong>map table</strong>. It accompanies you during the flight: with map, route, weather and your position.</p><p>We open it for you now.</p>`),
+                beforeEnter: toMain
             },
             {
-                title: 'Seiten-Menü im EFB',
+                title: L(`Werkzeuge am Rand`, `Tools at the side`),
                 selector: '#mapSideDrawer .map-side-drawer-panel',
-                windowPlacement: 'top-right',
-                focusDelay: 280,
-                settleDelay: 680,
-                body: `
-                    <p>Das ist das <strong>Seiten-Menü</strong> im Kartentisch.</p>
-                    <p>Hier findest du u.a. Checklisten, Wetter, Funk/Radio, Platzinfos, Warnungen und weitere EFB-Tools.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapOpen();
-                    closeMapTransientUi();
-                    setTimeout(ensureChecklistDrawerOpen, 120);
-                }
+                body: L(`<p>Das <strong>Seitenmenü</strong> öffnest du über den Griff am Rand. Hier findest du Checklisten, Wetter, Funkfrequenzen und Infos zu Flugplätzen.</p>`,
+                    `<p>You open the <strong>side menu</strong> with the handle at the edge. Here you find checklists, weather, radio frequencies and airfield info.</p>`),
+                focusDelay: 280, beforeEnter: () => { ensureMapOpen(); closeMapTransientUi(); later(ensureChecklistDrawerOpen, 120); }
             },
             {
-                title: 'Anzeige-Menü',
+                title: L(`Was soll die Karte zeigen?`, `What should the map show?`),
                 selector: '#mapHintsMenu',
-                windowPlacement: 'top-left',
-                focusDelay: 260,
-                settleDelay: 620,
-                body: `
-                    <p>Hier steuerst du die Karten-Overlays (z.B. Wetter, Traffic, Telemetrie, Kompass, Terrain Avoid).</p>
-                    <p>Das ist getrennt vom Seiten-Menü und regelt primär die Darstellung.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapOpen();
-                    closeMapTransientUi();
-                    setTimeout(ensureMapHintsMenuOpen, 120);
-                }
+                body: L(`<p>Hier schaltest du ein und aus, was auf der Karte zu sehen ist: zum Beispiel Wetter, anderer Verkehr oder Kompass.</p>`,
+                    `<p>Here you switch on and off what the map shows: for example weather, other traffic or compass.</p>`),
+                focusDelay: 260, beforeEnter: () => { ensureMapOpen(); closeMapTransientUi(); later(ensureMapHintsMenuOpen, 120); }
             },
             {
-                title: 'Zeichnen & Messen',
-                selector: '#mapDrawFloatingBtn',
-                body: `
-                    <p>Mit den Werkzeugen kannst du direkt auf der Karte zeichnen und Strecken messen.</p>
-                    <p>Ideal für schnelle Planung und In-Flight-Notizen.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapOpen();
-                    closeTransientMapMenus();
-                    setTimeout(ensureMapDrawToolsVisible, 100);
-                }
+                title: L(`Zeichnen und messen`, `Draw and measure`),
+                selector: ['#mapDrawToolStack', '#mapDrawFloatingBtn'],
+                body: L(`<p>Mit diesen Werkzeugen zeichnest du auf der Karte oder misst eine Strecke.</p>`,
+                    `<p>With these tools you draw on the map or measure a distance.</p>`),
+                beforeEnter: () => { ensureMapOpen(); closeMapTransientUi(); later(ensureMapDrawToolsVisible, 100); }
             },
             {
-                title: 'Voice-Warnungen',
+                title: L(`Stimmen und Warnungen`, `Voices and warnings`),
                 selector: '#mapVoiceMenu',
-                windowPlacement: 'top-left',
-                focusDelay: 260,
-                settleDelay: 620,
-                body: `
-                    <p>Im <strong>🎙️ Voice</strong>-Menü aktivierst du Audio-Warnungen für Terrain und Lufträume.</p>
-                    <p>Zusätzlich gibt es Wegpunkt- und Funk-Ansagen.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapOpen();
-                    closeMapTransientUi();
-                    setTimeout(ensureMapVoiceMenuOpen, 120);
-                }
+                body: L(`<p>Hier stellst du ein, was du hören möchtest: Warnungen vor Bergen und Lufträumen, Ansagen zu Wegpunkten und Funk und die Stimmen deiner Passagiere.</p>`,
+                    `<p>Here you set what you want to hear: warnings about mountains and airspace, announcements for waypoints and radio, and the voices of your passengers.</p>`),
+                focusDelay: 260, beforeEnter: () => { ensureMapOpen(); closeMapTransientUi(); later(ensureMapVoiceMenuOpen, 120); }
             },
             {
-                title: 'Tutorial später öffnen',
-                selector: '#openTutorialBtn',
-                body: `
-                    <p>Du kannst jederzeit vor/zurück blättern, skippen und dieses Tutorial später erneut starten.</p>
-                    <p>Dafür einfach ganz unten im Hauptmenü auf <strong>Tutorial</strong> klicken.</p>
-                `,
-                beforeEnter: () => {
-                    ensureMapClosed();
-                    ensurePinboardClosed();
-                    ensureSettingsClosed();
-                }
+                title: L(`Einstellungen`, `Settings`),
+                selector: '#settingsToggleBtn',
+                body: L(`<p>Alles Weitere findest du hier: Konto, KI, Flugzeuge, Crew und Aussehen. Das kleine <strong>?</strong> erklärt dir jeden Bereich.</p>`,
+                    `<p>Everything else is here: account, AI, aircraft, crew and look. The small <strong>?</strong> explains each area.</p>`),
+                beforeEnter: toMain
+            },
+            {
+                title: L(`Viel Spaß beim Fliegen!`, `Enjoy flying!`),
+                selector: ['#openTutorialBtn', '#openSetupGuideBtn'],
+                union: true,
+                body: L(`<p>Das war’s schon. <strong>Einrichtung</strong> und <strong>Rundgang</strong> kannst du hier unten jederzeit wieder öffnen.</p><p>Jetzt bist du dran: Hol dir deinen ersten Auftrag!</p>`,
+                    `<p>That’s it. You can reopen <strong>setup</strong> and <strong>tour</strong> down here at any time.</p><p>Now it’s your turn: get your first mission!</p>`),
+                beforeEnter: toMain
             }
         ];
     }
@@ -551,13 +384,13 @@
                 <div class="ga-tut-window" role="dialog" aria-modal="true" aria-labelledby="gaTutTitle">
                     <div class="ga-tut-head">
                         <div id="gaTutTitle" class="ga-tut-title">Tutorial</div>
-                        <button type="button" id="gaTutCloseBtn" class="ga-tut-close" aria-label="Tutorial schließen">✕</button>
+                        <button type="button" id="gaTutCloseBtn" class="ga-tut-close" aria-label="Rundgang schließen">✕</button>
                     </div>
                     <div id="gaTutBody" class="ga-tut-body"></div>
                     <div class="ga-tut-foot">
                         <div id="gaTutCounter" class="ga-tut-counter">1 / 1</div>
                         <div class="ga-tut-actions">
-                            <button type="button" id="gaTutSkipBtn" class="ga-tut-btn ga-tut-btn-ghost">Zum Ende</button>
+                            <button type="button" id="gaTutSkipBtn" class="ga-tut-btn ga-tut-btn-ghost">Beenden</button>
                             <button type="button" id="gaTutPrevBtn" class="ga-tut-btn ga-tut-btn-ghost">Zurück</button>
                             <button type="button" id="gaTutNextBtn" class="ga-tut-btn ga-tut-btn-primary">Weiter</button>
                         </div>
@@ -595,9 +428,7 @@
 
         closeBtn.addEventListener('click', () => stopTutorial(true));
         skipBtn.addEventListener('click', () => {
-            if (!state.steps.length) return;
-            state.index = state.steps.length - 1;
-            renderStep();
+            stopTutorial(true);
         });
         prevBtn.addEventListener('click', prevStep);
         nextBtn.addEventListener('click', nextStep);
@@ -641,7 +472,7 @@
         const settingsOpen = !!(shell && shell.classList.contains('is-open'));
         if (settingsOpen !== prev.settingsOpen) {
             if (typeof window.setSettingsPanelOpen === 'function') {
-                window.setSettingsPanelOpen(prev.settingsOpen);
+                window.setSettingsPanelOpen(prev.settingsOpen, false);
             } else if (typeof window.toggleSettingsPanel === 'function') {
                 window.toggleSettingsPanel();
             }
@@ -652,7 +483,7 @@
         const opts = options || {};
         if (state.active) return;
 
-        state.steps = localizeSteps(buildSteps());
+        state.steps = buildSteps();
         if (!state.steps.length) return;
 
         state.index = Math.min(
@@ -714,6 +545,7 @@
         if (!root || !windowRoot) return;
         const step = state.steps[state.index];
         if (!step) return;
+        state.ticket += 1;
         syncBriefingModeForStep(step);
 
         if (typeof step.beforeEnter === 'function') {
@@ -730,8 +562,8 @@
         if (titleEl) titleEl.textContent = step.title || 'Tutorial';
         const closeBtnEl = windowRoot.querySelector('#gaTutCloseBtn');
         const skipBtnEl = windowRoot.querySelector('#gaTutSkipBtn');
-        if (closeBtnEl) closeBtnEl.setAttribute('aria-label', _tutT('Tutorial schließen'));
-        if (skipBtnEl) skipBtnEl.textContent = _tutT('Zum Ende');
+        if (closeBtnEl) closeBtnEl.setAttribute('aria-label', L('Rundgang schließen', 'Close tour'));
+        if (skipBtnEl) skipBtnEl.textContent = L('Beenden', 'End');
         if (prevBtn) prevBtn.textContent = _tutT('Zurück');
         if (bodyEl) bodyEl.innerHTML = step.body || '';
         if (counterEl) counterEl.textContent = `${state.index + 1} / ${state.steps.length}`;
@@ -742,24 +574,58 @@
             try { step.afterRender(); } catch (err) { console.warn('[Tutorial] afterRender failed', err); }
         }
 
-        const focusDelay = Number.isFinite(Number(step.focusDelay)) ? Math.max(0, Number(step.focusDelay)) : 80;
-        const settleDelay = Number.isFinite(Number(step.settleDelay)) ? Math.max(focusDelay + 40, Number(step.settleDelay)) : 360;
-
-        setTimeout(() => {
+        const ticket = state.ticket;
+        hideSpotlight(step);
+        // Menus, map and envelope are still opening: wait until the target really stands.
+        const startedAt = Date.now();
+        const delay = Number(step.focusDelay) || 80;
+        const ready = () => (!step.readyWhen || step.readyWhen()) && isElementVisible(getTarget(step.selector));
+        const wait = () => {
+            if (!state.active || ticket !== state.ticket) return;
+            if (!ready() && Date.now() - startedAt < 6000) { setTimeout(wait, 100); return; }
             focusTarget(step);
-            updateSpotlight();
-        }, focusDelay);
+            let last = '';
+            let quiet = 0;
+            const follow = () => {
+                if (!state.active || ticket !== state.ticket) return;
+                updateSpotlight();
+                const now = JSON.stringify(targetRect(step));
+                quiet = now === last ? quiet + 1 : 0;
+                last = now;
+                // Keeps following: pages and menus of some looks settle late.
+                setTimeout(follow, quiet < 5 ? 100 : 400);
+            };
+            follow();
+        };
+        setTimeout(wait, delay);
+    }
 
-        setTimeout(() => {
-            updateSpotlight();
-        }, settleDelay);
+    function hideSpotlight(step) {
+        const spot = document.getElementById('gaTutorialSpotlight');
+        if (spot) spot.classList.remove('active');
+        document.querySelectorAll('.ga-tut-target').forEach((el) => el.classList.remove('ga-tut-target'));
+        positionTutorialWindow(null, document.querySelector('#gaTutorialWindow .ga-tut-window'), step);
+    }
+
+    // union: one frame around all targets that are visible.
+    function targetRect(step) {
+        const target = getTarget(step.selector);
+        if (!target || !isElementVisible(target)) return null;
+        const list = step.union ? step.selector.map((sel) => document.querySelector(sel)).filter(isElementVisible) : [target];
+        const rects = list.map((el) => el.getBoundingClientRect());
+        const left = Math.min(...rects.map((r) => r.left));
+        const top = Math.min(...rects.map((r) => r.top));
+        const right = Math.max(...rects.map((r) => r.right));
+        const bottom = Math.max(...rects.map((r) => r.bottom));
+        return { left, top, right, bottom, width: right - left, height: bottom - top };
     }
 
     function focusTarget(step) {
         if (!step || !step.selector) return;
         const target = getTarget(step.selector);
         if (!target || !isElementVisible(target)) return;
-        target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+        const tall = target.getBoundingClientRect().height > window.innerHeight * 0.7;
+        target.scrollIntoView({ block: tall ? 'start' : 'center', inline: 'nearest', behavior: 'smooth' });
     }
 
     function updateSpotlight() {
@@ -787,7 +653,7 @@
             return;
         }
 
-        const rect = target.getBoundingClientRect();
+        const rect = targetRect(step);
         const pad = step.pad || 10;
         const left = Math.max(6, rect.left - pad);
         const top = Math.max(6, rect.top - pad);
@@ -799,7 +665,7 @@
         spot.style.width = `${Math.max(24, width)}px`;
         spot.style.height = `${Math.max(24, height)}px`;
         spot.classList.add('active');
-        target.classList.add('ga-tut-target');
+        if (!step.union) target.classList.add('ga-tut-target');
         positionTutorialWindow(target, win, step);
     }
 
@@ -830,7 +696,7 @@
             return;
         }
 
-        const tr = target.getBoundingClientRect();
+        const tr = targetRect(step) || target.getBoundingClientRect();
         const placement = String(step?.windowPlacement || '').toLowerCase();
 
         if (placement === 'top-left') {
@@ -894,52 +760,6 @@
         win.style.transform = 'none';
     }
 
-    function bindSyncBuilder() {
-        const idInput = document.getElementById('gaTutPilotId');
-        const pinInput = document.getElementById('gaTutPilotPin');
-        const btnGen = document.getElementById('gaTutGenerateSyncBtn');
-        const btnApply = document.getElementById('gaTutApplySyncBtn');
-        const msg = document.getElementById('gaTutSyncMsg');
-        if (!idInput || !pinInput || !btnGen || !btnApply || !msg) return;
-
-        const existingId = localStorage.getItem('ga_sync_id') || '';
-        const existingPin = localStorage.getItem('ga_sync_pin') || '';
-        idInput.value = existingId;
-        pinInput.value = existingPin;
-
-        btnGen.onclick = () => {
-            const randomId = `PILOT-${Math.floor(1000 + Math.random() * 9000)}`;
-            const randomPin = String(Math.floor(100000 + Math.random() * 900000));
-            idInput.value = randomId;
-            pinInput.value = randomPin;
-            msg.textContent = _tutK('tutorial.sync.generated', 'Neue Daten erzeugt. Mit "In Felder übernehmen" speichern.');
-        };
-
-        btnApply.onclick = () => {
-            const idVal = String(idInput.value || '').trim().toUpperCase();
-            const pinVal = String(pinInput.value || '').trim();
-
-            if (!idVal || !pinVal) {
-                msg.textContent = _tutT('Bitte erst ID und PIN ausfüllen.');
-                return;
-            }
-
-            const syncIdInput = document.getElementById('syncIdInput');
-            const syncPinInput = document.getElementById('syncPinInput');
-            if (syncIdInput) syncIdInput.value = idVal;
-            if (syncPinInput) syncPinInput.value = pinVal;
-
-            localStorage.setItem('ga_sync_id', idVal);
-            localStorage.setItem('ga_sync_pin', pinVal);
-
-            if (typeof window.saveSyncId === 'function') {
-                try { window.saveSyncId(); } catch (_) {}
-            }
-
-            msg.textContent = _tutT('Pilot-ID und PIN wurden übernommen.');
-        };
-    }
-
     function handleKeydown(evt) {
         if (!state.active) return;
         if (evt.key === 'Escape') {
@@ -966,7 +786,7 @@
     if (window.GAI18n && typeof window.GAI18n.onChange === 'function') {
         window.GAI18n.onChange(() => {
             if (!state.active) return;
-            state.steps = localizeSteps(buildSteps());
+            state.steps = buildSteps();
             renderStep();
         });
     }
@@ -975,21 +795,5 @@
         stopTutorial(true);
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const startBtn = document.getElementById('openTutorialBtn');
-        if (startBtn && !startBtn.dataset.bound) {
-            startBtn.dataset.bound = '1';
-            startBtn.addEventListener('click', () => {
-                window.openInteractiveTutorial({ startIndex: 0 });
-            });
-        }
-
-        const seen = localStorage.getItem(TUTORIAL_SEEN_KEY) === '1';
-        if (!seen) {
-            setTimeout(() => {
-                if (state.active) return;
-                window.openInteractiveTutorial({ startIndex: 0 });
-            }, 1200);
-        }
-    });
+    // The first start belongs to the setup (setup-guide.js), which offers this tour at its end.
 })();

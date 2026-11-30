@@ -77,7 +77,7 @@
 <ol>
 <li>Enter your own, unique pilot ID and a PIN.</li>
 <li>Click <strong>Login</strong>. A still free ID is registered this way; for an existing ID you need its PIN.</li>
-<li>Enable <strong>Auto-Sync</strong> if saved content should be matched automatically.</li>
+<li><strong>Auto-Sync</strong> is on from the start and matches saved content by itself.</li>
 <li>Use the same ID and PIN on tablet, second device and in the tracker.</li>
 </ol>
 <p><strong>Push</strong> writes the current state to the cloud. <strong>Pull</strong> fetches the cloud state to the device. If states differ, first check which device holds the data you want.</p>
@@ -95,7 +95,7 @@
 <p>The providers handle quotas and billing. AI briefings and AI voices can cause separate usage. Check the usage with the provider; a chat login alone does not replace an API key.</p>
 <h3 id="why-enter-keys-and-sign-in-again-in-the-tracker">Why enter keys and sign-in again in the tracker?</h3>
 <p>The <strong>pilot ID + PIN</strong> assign the connection to your pilot. The <strong>web API key</strong> enables AI briefings in the respective browser. The <strong>voice key in the tracker</strong> enables the central AI speech output, also for EFB and toolbar.</p>
-<p>Browser and tracker store these accesses separately. The web key is not synced via your pilot profile. On another web device you enter it again. The start dialog offers to remember it for further visits on this device; local website storage is not encrypted. The tracker protects its stored voice key with your Windows account.</p>
+<p>Browser and tracker store these accesses separately. The web key is not synced via your pilot profile. On another web device you enter it again. Right after saving, the setup offers to copy it or save it as a text file. The file contains the key in readable form: keep it on your own device only and delete it afterwards. The start dialog offers to remember it for further visits on this device; local website storage is not encrypted. The tracker protects its stored voice key with your Windows account.</p>
 <p>Do not share PIN and API keys via pinboards or screenshots. The content needed for AI requests is sent to your chosen provider.</p>
 </section>
 <section class="chapter" id="3-aircraft-appearance-and-airfield-search" aria-labelledby="3-aircraft-appearance-and-airfield-search-titel"><h2 id="3-aircraft-appearance-and-airfield-search-titel">3. Aircraft, appearance and airfield search</h2>
@@ -309,6 +309,7 @@
 <section class="chapter" id="12-tracker-autostart-and-updates" aria-labelledby="12-tracker-autostart-and-updates-titel"><h2 id="12-tracker-autostart-and-updates-titel">12. Tracker, autostart and updates</h2>
 <h3 id="installing-and-connecting">Installing and connecting</h3>
 <p>Install the Windows tracker via the download in <strong>Settings → Pilot Identity &amp; Sync</strong>. The program loads its matching tracker version and checks for updates.</p>
+<p>On first start the <strong>setup guide</strong> takes you through key, sign-in and add-on packages. It can be skipped and opened again later. The window comes in a <strong>compact</strong> and a <strong>large view</strong> with menu and explanations; there the account module is called <strong>Sign-in</strong>.</p>
 <p>Under <strong>Konto</strong> (account) enter the same pilot ID and PIN as in the web app, then choose <strong>Prüfen &amp; verbinden</strong> (check &amp; connect). The tracker checks an existing profile; you create a new ID first in the web app via login.</p>
 <p>Tracker and web app must be signed in to the same pilot. A desktop app version, a tracker version and an EFB package version are different components; they don’t have to carry the same version number.</p>
 <h3 id="what-do-the-status-indicators-mean">What do the status indicators mean?</h3>
@@ -398,7 +399,7 @@
 <h3 id="crew-content-or-saved-data-is-missing">Crew content or saved data is missing</h3>
 <p>Check the right pilot ID, successful sign-in, auto-sync and crew code. A new crew board may still be empty. Before a manual push/pull, clarify which state should be kept. Don’t delete browser data or app caches hastily.</p>
 <h3 id="help-and-feedback">Help and feedback</h3>
-<p>The <a href="setup.html">guided setup</a> explains the first steps. The built-in <strong>tutorial</strong> remains available in the app. <strong>Report a problem</strong> opens the <a href="testboard.html">testboard</a> with pilot ID, device data and debug log; nothing is sent until you press send there. Without a pilot ID an e-mail draft opens as before. For ideas and questions there is the <a href="https://discord.gg/xzXQXey2N8" target="_blank" rel="noopener noreferrer">Discord community</a>.</p>
+<p>The <a href="setup.html">guided setup</a> explains the first steps. In the app you find <strong>Setup</strong> and <strong>Tour</strong> at the very bottom. <strong>Report a problem</strong> opens the <a href="testboard.html">testboard</a> with pilot ID, device data and debug log; nothing is sent until you press send there. Without a pilot ID an e-mail draft opens as before. For ideas and questions there is the <a href="https://discord.gg/xzXQXey2N8" target="_blank" rel="noopener noreferrer">Discord community</a>.</p>
 <h3 id="data-sources-and-limits">Data sources and limits</h3>
 <p>Depending on the feature, our own airfield data, maps, OpenAIP/aero data, weather sources, VFR/DWD data, place information, sim data and optional AI answers are used. Sources and legal notes are under <a href="legal.html#daten-lizenzen">Data &amp; licences</a> (German).</p>
 <ul>

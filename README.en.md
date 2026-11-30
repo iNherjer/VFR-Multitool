@@ -48,7 +48,7 @@ The pilot ID is your shared profile. A **PIN of 4 to 8 digits** protects access.
 
 1. Enter your own, unique pilot ID and a PIN.
 2. Click **Login**. A still free ID is registered this way; for an existing ID you need its PIN.
-3. Enable **Auto-Sync** if saved content should be matched automatically.
+3. **Auto-Sync** is on from the start and matches saved content by itself.
 4. Use the same ID and PIN on tablet, second device and in the tracker.
 
 **Push** writes the current state to the cloud. **Pull** fetches the cloud state to the device. If states differ, first check which device holds the data you want.
@@ -74,7 +74,7 @@ The providers handle quotas and billing. AI briefings and AI voices can cause se
 
 The **pilot ID + PIN** assign the connection to your pilot. The **web API key** enables AI briefings in the respective browser. The **voice key in the tracker** enables the central AI speech output, also for EFB and toolbar.
 
-Browser and tracker store these accesses separately. The web key is not synced via your pilot profile. On another web device you enter it again. The start dialog offers to remember it for further visits on this device; local website storage is not encrypted. The tracker protects its stored voice key with your Windows account.
+Browser and tracker store these accesses separately. The web key is not synced via your pilot profile. On another web device you enter it again. Right after saving, the setup offers to copy it or save it as a text file. The file contains the key in readable form: keep it on your own device only and delete it afterwards. The start dialog offers to remember it for further visits on this device; local website storage is not encrypted. The tracker protects its stored voice key with your Windows account.
 
 Do not share PIN and API keys via pinboards or screenshots. The content needed for AI requests is sent to your chosen provider.
 
@@ -391,6 +391,8 @@ Per program you can set reaction, sensitivity and **Auslösen nach** (trigger af
 
 Install the Windows tracker via the download in **Settings → Pilot Identity & Sync**. The program loads its matching tracker version and checks for updates.
 
+On first start the **setup guide** takes you through key, sign-in and add-on packages. It can be skipped and opened again later. The window comes in a **compact** and a **large view** with menu and explanations; there the account module is called **Sign-in**.
+
 Under **Konto** (account) enter the same pilot ID and PIN as in the web app, then choose **Prüfen & verbinden** (check & connect). The tracker checks an existing profile; you create a new ID first in the web app via login.
 
 Tracker and web app must be signed in to the same pilot. A desktop app version, a tracker version and an EFB package version are different components; they don’t have to carry the same version number.
@@ -531,7 +533,7 @@ Check the right pilot ID, successful sign-in, auto-sync and crew code. A new cre
 
 ### Help and feedback
 
-The [guided setup](setup.html) explains the first steps. The built-in **tutorial** remains available in the app. **Report a problem** opens the [testboard](testboard.html) with pilot ID, device data and debug log; nothing is sent until you press send there. Without a pilot ID an e-mail draft opens as before. For ideas and questions there is the [Discord community](https://discord.gg/xzXQXey2N8).
+The [guided setup](setup.html) explains the first steps. In the app you find **Setup** and **Tour** at the very bottom. **Report a problem** opens the [testboard](testboard.html) with pilot ID, device data and debug log; nothing is sent until you press send there. Without a pilot ID an e-mail draft opens as before. For ideas and questions there is the [Discord community](https://discord.gg/xzXQXey2N8).
 
 ### Data sources and limits
 

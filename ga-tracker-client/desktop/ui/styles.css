@@ -105,39 +105,13 @@ summary {
   box-shadow: inset 0 0 18px rgba(84, 184, 255, 0.08), 0 9px 30px rgba(0, 0, 0, 0.25);
 }
 
-.fuselage,
-.wing {
-  position: absolute;
-  display: block;
-  background: #a9ddff;
-  box-shadow: 0 0 10px rgba(84, 184, 255, 0.5);
-}
-
-.fuselage {
-  left: 21px;
-  top: 8px;
-  width: 4px;
-  height: 30px;
-  border-radius: 50% 50% 35% 35%;
-}
-
-.wing {
-  top: 22px;
-  width: 18px;
-  height: 3px;
-}
-
-.wing-left {
-  left: 6px;
-  transform: rotate(-7deg);
-  transform-origin: right center;
-}
-
-.wing-right {
-  right: 6px;
-  transform: rotate(7deg);
-  transform-origin: left center;
-}
+.brand-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
+.brand-ring { stroke: rgba(84, 184, 255, 0.24); stroke-width: 0.8; }
+.brand-trail { stroke: #61e6a7; stroke-width: 1.6; stroke-dasharray: 0.1 3; }
+.brand-prop { stroke: #a9ddff; stroke-width: 1.3; }
+.brand-plane { fill: #dff2ff; }
+.brand-glass { fill: #17507c; }
+.brand-fin { stroke: #54a9dd; stroke-width: 1.2; }
 
 .process-badge,
 .mini-badge {

@@ -27,9 +27,19 @@ liefert alles Offene mit aus.
 
 ## Offen
 
-(leer)
+### 2026-11-30 · Hilfetexte Auto-Sync/Push/Pull und Rundgang-Stile im EFB
+
+- **Artefakt:** Tracker-EXE (EFB-Assets). Nur Kopien geteilter Web-Dateien, keine Eile.
+- **Dateien:** `efb-web-assets/i18n/en.js`, `en-help.js`, `styles.css`.
 
 ## Ausgeliefert
+
+### 2026-11-30 · Große Ansicht und Einrichtung – Desktop 1.7.0 und Web v2568
+
+- **Artefakt:** Desktop-Installer über den gemeinsamen Autoupdater, Web-App auf Alpha.
+- **Änderungen:** Große Ansicht, Einrichtung in Desktop-App und Web-App, Rundgang getrennt, Schlüssel kopieren/als Textdatei sichern.
+- **Im Feld prüfen:** Windows-Installation, Skalierung, Einrichtung mit echten Paketen.
+- **Details:** [Desktop 1.7.0](Tracker-Desktop-1.7.0-Release.md).
 
 ### 2026-11-26 · Wetter-Diagnose im Log – Tracker v666 Alpha
 

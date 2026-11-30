@@ -1,12 +1,13 @@
 {
   "name": "vfr-multitool-tracker-desktop",
-  "version": "1.6.43",
+  "version": "1.7.0",
   "private": true,
   "description": "Desktop UI and updater for the VFR Multitool MSFS tracker",
   "author": "VFR Multitool",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "preview:ui": "electron scripts/ui-preview/main.js",
     "test": "node --test tests/*.test.js",
     "pack:win": "electron-builder --win --x64 --dir",
     "build:win": "electron-builder --win nsis --x64",

@@ -16099,6 +16099,43 @@ function saveSyncId() {
     setSyncLoginState(false);
 }
 
+// Sign-in for the setup guide: answers with a status instead of alert windows and only creates
+// an account when the pilot chose that (a typo must not create a second account).
+window.gaPilotSignIn = async function (rawId, rawPin, create) {
+    const id = String(rawId || '').trim();
+    const pin = String(rawPin || '').trim();
+    try {
+        const res = await fetch(AUTH_VERIFY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pilotId: id, pin })
+        });
+        let pilotId = id;
+        if (res.status === 200) {
+            pilotId = (await res.json())?.pilotId || id;
+        } else if (res.status === 404 && create) {
+            const registerRes = await fetch(SYNC_URL + encodeURIComponent(id), {
+                method: 'POST',
+                headers: { 'X-Pilot-PIN': pin, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pin, flights: [], lastModified: Date.now() })
+            });
+            if (!registerRes.ok) return { status: 'offline' };
+            pilotId = (await registerRes.json())?.pilotId || id;
+        } else {
+            return { status: res.status === 401 ? (create ? 'taken' : 'wrong-pin') : res.status === 404 ? 'not-found' : res.status === 409 ? 'taken' : 'offline' };
+        }
+        const pinInput = document.getElementById('syncPinInput');
+        if (pinInput) pinInput.value = pin;
+        localStorage.setItem('ga_sync_pin', pin);
+        const canonicalId = applyCanonicalSyncId(pilotId, { authenticated: true });
+        localStorage.setItem('ga_saved_pin', pin);
+        setSyncLoginState(true);
+        return { status: 'ok', pilotId: canonicalId };
+    } catch (_) {
+        return { status: 'offline' };
+    }
+};
+
 async function triggerLoginFlow(isAutoLogin = false) {
     const id = getSyncId();
     const pin = getSyncPin();

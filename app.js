@@ -2629,8 +2629,8 @@ const SETTINGS_HELP_CONTENT = {
             { term: 'PIN', text: 'Schuetzt deine Pilot-ID. Ohne passenden PIN bleibt Sync gesperrt.' },
             { term: 'Login', text: 'Meldet dich mit Pilot-ID und PIN an und schaltet Cloud-Funktionen frei.' },
             { term: 'PC-Tracker', text: 'Ladet das kleine Windows-Tool, das Live-Position und Flugzustand aus MSFS senden kann.' },
-            { term: 'Auto-Sync', text: 'Speichert und laedt Daten automatisch, wenn du angemeldet bist.' },
-            { term: 'Push / Pull', text: 'Push sendet deine Daten in die Cloud. Pull holt den gespeicherten Stand zurueck.' },
+            { term: 'Auto-Sync', text: 'Ist von Anfang an eingeschaltet und speichert alles von selbst, sobald du angemeldet bist. Deine Fluege sind dadurch auf allen deinen Geraeten gleich. Am besten eingeschaltet lassen.' },
+            { term: 'Push / Pull', text: 'Brauchst du normalerweise nicht, weil Auto-Sync das uebernimmt. Push speichert sofort, was auf diesem Geraet ist. Pull holt den zuletzt gespeicherten Stand auf dieses Geraet.' },
             { term: 'Live GPS', text: 'Zeigt, ob gerade Live-Daten vom Tracker ankommen.' },
             { term: 'Missionsstatus', text: 'Zeigt, was die laufende Mission gerade erwartet, zum Beispiel Bodenstabilisierung oder naechsten Schritt.' },
             { term: 'Mission Reset', text: 'Setzt die laufende Mission zurueck, ohne alles andere zu loeschen.' },
@@ -8070,6 +8070,8 @@ function requestDispatchApiKey({ startup = false, invalid = false } = {}) {
 
 async function promptForStartupApiKey(validation) {
     try {
+        // The setup guide greets new pilots and explains the key itself.
+        if (window.gaSetupGuidePending?.()) return;
         if (localStorage.getItem('ga_ai_key_startup_dismissed') === 'true') return;
         const provider = getSelectedAiProvider();
         const keyBefore = getSelectedAiApiKey(provider);
@@ -8092,6 +8094,30 @@ async function promptForStartupApiKey(validation) {
     } catch (_) { /* Optional startup hint must not interrupt app initialization. */ }
 }
 
+
+// Setup guide (setup-guide.js): store provider and key, switch AI on and check the key.
+window.gaSetupApiKey = async function (provider, key) {
+    const normalized = normalizeAiProvider(provider);
+    const input = document.getElementById(normalized === 'openai' ? 'openAiApiKeyInput' : 'apiKeyInput');
+    if (!input) return { ok: false, status: 0 };
+    const previous = input.value;
+    const result = await queueApiKeyValidation(key, normalized);
+    if (result?.ok === false && [400, 401, 403].includes(result.status)) {
+        // Rejected: keep what was stored before.
+        if (previous !== key) _clearApiKeyValidationCache(normalized);
+        return result;
+    }
+    input.value = key;
+    localStorage.setItem(normalized === 'openai' ? OPENAI_API_KEY_STORAGE_KEY : 'ga_gemini_key', key);
+    saveAiProvider(normalized);
+    document.getElementById('aiToggle').checked = true;
+    saveAiToggle();
+    return result;
+};
+window.gaSetupDisableAi = function () {
+    document.getElementById('aiToggle').checked = false;
+    saveAiToggle();
+};
 
 function getAiCostEstimateText(provider = getSelectedAiProvider(), profile = getSelectedAiModelProfile()) {
     const normalizedProvider = normalizeAiProvider(provider);

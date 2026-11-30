@@ -6,14 +6,23 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
   <title>VFR Multitool Tracker</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./view.css">
 </head>
 <body>
   <main class="shell">
     <header class="hero compact-hero">
       <div class="brand-mark" aria-hidden="true">
-        <span class="wing wing-left"></span>
-        <span class="fuselage"></span>
-        <span class="wing wing-right"></span>
+        <svg viewBox="0 0 48 48">
+          <circle class="brand-ring" cx="24" cy="24" r="19"/>
+          <circle class="brand-ring" cx="24" cy="24" r="11"/>
+          <g transform="translate(24 24) rotate(40) scale(0.9) translate(-24 -24)">
+            <path class="brand-trail" d="M24 40v7"/>
+            <path class="brand-prop" d="M18.5 7.2h11"/>
+            <path class="brand-plane" d="M24 5.4c1 0 1.500 1 1.700 2.200 1 .4 1.500 1.300 1.600 2.600l.3 5.300 14 1.300c1.300.1 2 .9 2 2.100v1.800c0 1-.6 1.600-1.600 1.700l-14.600 1.600-1.500 9.200 6 .9c.9.1 1.400.7 1.400 1.600v1.300c0 .8-.5 1.300-1.300 1.300l-6.500.2L24 41l-1.500-2.500-6.500-.2c-.8 0-1.300-.5-1.300-1.300v-1.300c0-.9.5-1.500 1.400-1.600l6-.9-1.500-9.200L6 22.400c-1-.1-1.600-.7-1.600-1.700v-1.800c0-1.200.7-2 2-2.100l14-1.300.3-5.300c.1-1.300.6-2.200 1.600-2.600C22.500 6.400 23 5.400 24 5.400z"/>
+            <path class="brand-glass" d="M21.900 12.200c1.300-.7 2.900-.7 4.200 0l.4 3.200h-5z"/>
+            <path class="brand-fin" d="M24 32.500v7"/>
+          </g>
+        </svg>
       </div>
       <div>
         <p class="eyebrow">VFR MULTITOOL</p>
@@ -29,6 +38,9 @@
       </div>
     </header>
 
+    <nav id="sideNav" class="side-nav" hidden></nav>
+    <div class="main-pane">
+    <header id="pageHeader" class="page-header" hidden></header>
     <section class="overview-card" aria-label="Tracker-Status und Steuerung" data-i18n-aria-label="desk.tracker-status-und-steuerung">
       <div id="automaticUpdateBanner" class="update-banner" role="status" hidden>
         <span class="update-spinner" aria-hidden="true"></span>
@@ -59,6 +71,9 @@
       </div>
     </section>
 
+    <div id="viewSwitchRow" class="view-switch-row"></div>
+    <section id="overviewPage" class="overview-page" hidden></section>
+
     <section class="module-stack" aria-label="Tracker-Module" data-i18n-aria-label="desk.tracker-module">
       <details class="module-panel" data-module-panel>
         <summary>
@@ -73,9 +88,9 @@
           </span>
         </summary>
         <div class="module-content">
-          <section class="settings-group">
+          <section data-part="start" class="settings-group">
             <p class="eyebrow">START</p>
-            <h2 data-i18n="desk.startverhalten">Startverhalten</h2>
+            <h2 data-part="none" data-i18n="desk.startverhalten">Startverhalten</h2>
             <label class="toggle-row">
               <span>
                 <strong data-i18n="desk.tracker-automatisch-starten">Tracker automatisch starten</strong>
@@ -98,10 +113,10 @@
             </label>
           </section>
 
-          <section class="settings-group">
-            <p class="eyebrow" data-i18n="desk.tracker-engine">TRACKER-ENGINE</p>
-            <h2 data-i18n="desk.runtime-datenkanal">Runtime &amp; Datenkanal</h2>
-            <label class="policy-row channel-row">
+          <section data-part="updates help" class="settings-group">
+            <p data-part="none" class="eyebrow" data-i18n="desk.tracker-engine">TRACKER-ENGINE</p>
+            <h2 data-part="none" data-i18n="desk.runtime-datenkanal">Runtime &amp; Datenkanal</h2>
+            <label data-part="updates" class="policy-row channel-row">
               <span>
                 <strong data-i18n="desk.release-kanal">Release-Kanal</strong>
                 <small data-i18n="desk.stable-bleibt-produktiv-alpha-laedt-test">Stable bleibt produktiv; Alpha lädt Testversionen getrennt.</small>
@@ -111,14 +126,14 @@
                 <option value="alpha">Alpha</option>
               </select>
             </label>
-            <p id="runtimeChannelMessage" class="channel-message subtle" data-i18n-initial>Stable verwendet ausschließlich freigegebene Tracker-Versionen.</p>
-            <div class="mission-recovery-control">
+            <p data-part="updates" id="runtimeChannelMessage" class="channel-message subtle" data-i18n-initial>Stable verwendet ausschließlich freigegebene Tracker-Versionen.</p>
+            <div data-part="help" class="mission-recovery-control">
               <strong data-i18n="desk.harter-missionsreset">Harter Missionsreset</strong>
               <small data-i18n="desk.bricht-ausschliesslich-den-laufenden-tra">Bricht ausschließlich den laufenden Tracker-APT-Run sicher ab, räumt dessen Szenen, Payload- und Recovery-Zustand und lädt anschließend die aktuelle Mission erneut aus der App. Fluglog und App-Mission bleiben erhalten.</small>
               <button id="hardMissionResetButton" class="secondary-button danger-button compact-button" type="button" data-i18n-initial>Tracker-Mission hart zurücksetzen</button>
               <p id="hardMissionResetMessage" class="form-message" role="status"></p>
             </div>
-            <label class="toggle-row">
+            <label data-part="updates" class="toggle-row">
               <span>
                 <strong data-i18n="desk.updates-automatisch-installieren">Updates automatisch installieren</strong>
                 <small data-i18n="desk.sonst-wird-bei-einer-neuen-installierbar">Sonst wird bei einer neuen installierbaren Version gefragt.</small>
@@ -128,21 +143,21 @@
                 <span class="toggle-track" aria-hidden="true"></span>
               </span>
             </label>
-            <div id="updateProgressWrap" class="progress-wrap" hidden>
+            <div data-part="updates" id="updateProgressWrap" class="progress-wrap" hidden>
               <span id="updateProgress" class="progress-bar"></span>
             </div>
-            <p id="updateMessage" class="subtle" data-i18n-initial>Updateprüfung wird vorbereitet.</p>
-            <button id="checkRuntimeButton" class="text-button panel-action" type="button" data-i18n-initial>Jetzt prüfen</button>
+            <p data-part="updates" id="updateMessage" class="subtle" data-i18n-initial>Updateprüfung wird vorbereitet.</p>
+            <button data-part="updates" id="checkRuntimeButton" class="text-button panel-action" type="button" data-i18n-initial>Jetzt prüfen</button>
           </section>
 
-          <div class="inline-actions">
+          <div data-part="help" class="inline-actions">
             <button id="aptTestLogButton" class="text-button" type="button" data-i18n-initial>APT-Testlog</button>
             <button id="openFolderButton" class="text-button" type="button" data-i18n-initial>Datenordner</button>
             <button id="clearMapTileCacheButton" class="text-button" type="button" data-i18n-initial>Karten-Cache leeren</button>
           </div>
-          <p id="mapTileCacheMessage" class="form-message" role="status" aria-live="polite"></p>
+          <p data-part="help" id="mapTileCacheMessage" class="form-message" role="status" aria-live="polite"></p>
 
-          <details class="log-panel">
+          <details data-part="help" class="log-panel">
             <summary>
               <span data-i18n="desk.diagnoseprotokoll">Diagnoseprotokoll</span>
               <span data-i18n="desk.letzte-tracker-ereignisse">Letzte Tracker-Ereignisse</span>
@@ -269,10 +284,10 @@
         </summary>
         <div class="module-content">
           <section class="settings-group">
-            <p class="eyebrow">VOICE</p>
-            <h2 data-i18n="desk.zentrale-sprachausgabe">Zentrale Sprachausgabe</h2>
-            <p class="subtle" data-i18n="desk.der-tracker-erzeugt-jede-ansage-einmal-u">Der Tracker erzeugt jede Ansage einmal und stellt sie EFB und Toolbar-Panel gemeinsam bereit. Der Schlüssel bleibt auf diesem Windows-Konto geschützt.</p>
-            <div class="audio-output-menu" id="audioOutputMenu">
+            <p data-part="none" class="eyebrow">VOICE</p>
+            <h2 data-part="none" data-i18n="desk.zentrale-sprachausgabe">Zentrale Sprachausgabe</h2>
+            <p data-part="none" class="subtle" data-i18n="desk.der-tracker-erzeugt-jede-ansage-einmal-u">Der Tracker erzeugt jede Ansage einmal und stellt sie EFB und Toolbar-Panel gemeinsam bereit. Der Schlüssel bleibt auf diesem Windows-Konto geschützt.</p>
+            <div data-part="audio" class="audio-output-menu" id="audioOutputMenu">
               <label><span data-i18n="desk.audioausgabe">Audioausgabe</span><select id="audioTargetSelect"><option value="pc">PC</option><option value="this" data-i18n="desk.diese-app-pc">Diese App (PC)</option><option value="other" disabled data-i18n="desk.andere-app">Andere App</option></select></label>
               <label><span data-i18n="desk.pc-ausgang">PC-Ausgang</span><select id="audioHardwareSelect"><option value="" data-i18n="desk.windows-standardgeraet">Windows-Standardgerät</option></select></label>
               <button type="button" id="audioRefreshDevices" class="secondary-button" data-i18n-initial>Ausgänge aktualisieren</button>
@@ -280,7 +295,7 @@
               <label class="toggle-row"><span><strong data-i18n="desk.audio-aktiviert">Audio aktiviert</strong></span><span class="toggle-control"><input id="audioMasterEnabled" type="checkbox" checked><span class="toggle-track" aria-hidden="true"></span></span></label>
               <p id="audioPlaybackStatus" class="form-message" role="status" data-i18n-initial>Tracker-Audio wird verbunden.</p>
             </div>
-            <form id="voiceCredentialsForm" class="voice-credentials-form">
+            <form data-part="aikey" id="voiceCredentialsForm" class="voice-credentials-form">
               <label>
                 <span>Provider</span>
                 <select id="voiceProviderSelect" name="voiceProvider">
@@ -297,8 +312,8 @@
                 <button id="clearVoiceCredentialsButton" class="secondary-button" type="button" data-i18n-initial>Entfernen</button>
               </div>
             </form>
-            <p id="voiceFormMessage" class="form-message" role="status"></p>
-            <details class="audio-subpanel">
+            <p data-part="aikey" id="voiceFormMessage" class="form-message" role="status"></p>
+            <details data-part="audio" class="audio-subpanel">
               <summary data-i18n="desk.stimmen-effekte-und-warnungen">Stimmen, Effekte und Warnungen</summary>
               <div class="audio-output-menu">
               <label class="toggle-row"><span><strong data-i18n="desk.stimmen-und-ansagen">Stimmen und Ansagen</strong></span><span class="toggle-control"><input id="audioPaxEnabled" type="checkbox" checked><span class="toggle-track" aria-hidden="true"></span></span></label>
@@ -315,8 +330,8 @@
               </div>
               </div>
             </details>
-            <section class="media-control" aria-label="Windows-Mediensteuerung" data-i18n-aria-label="desk.windows-mediensteuerung">
-              <h3 data-i18n="desk.musik-windows-player">Musik / Windows-Player</h3>
+            <section class="media-control" aria-label="Windows-Mediensteuerung" data-part="music" data-i18n-aria-label="desk.windows-mediensteuerung">
+              <h3 data-part="none" data-i18n="desk.musik-windows-player">Musik / Windows-Player</h3>
               <p class="subtle" data-i18n="desk.spotify-oder-einen-anderen-windows-playe">Spotify oder einen anderen Windows-Player öffnen und dort anmelden.</p>
               <label for="mediaPlayer">Player</label>
               <select id="mediaPlayer"><option value="" data-i18n="desk.kein-player-geoeffnet">Kein Player geöffnet</option></select>
@@ -325,8 +340,8 @@
               <select id="mediaDuckFactor"><option value="0.1">10 %</option><option value="0.2" selected>20 %</option><option value="0.35">35 %</option><option value="0.5">50 %</option></select>
               <p id="mediaStatus" class="form-message" role="status" data-i18n-initial>Windows-Player wird gesucht.</p>
             </section>
-            <section class="media-control radio-hold" aria-label="Funk-Pause" data-i18n-aria-label="desk.funk-pause">
-              <h3 data-i18n="desk.funk-pause-ptt">Funk-Pause (PTT)</h3>
+            <section class="media-control radio-hold" aria-label="Funk-Pause" data-part="radio" data-i18n-aria-label="desk.funk-pause">
+              <h3 data-part="none" data-i18n="desk.funk-pause-ptt">Funk-Pause (PTT)</h3>
               <p class="subtle" data-i18n="desk.beim-druecken-des-funk-buttons-halten-st">Beim Drücken des Funk-Buttons halten Stimmen und Warnungen an, die Musik wird leiser. Nach dem Loslassen geht es erst nach Ablauf der Zeit weiter, damit die Antwort im Funk Platz hat. Der Button funktioniert im Simulator weiter wie bisher.</p>
               <label class="toggle-row"><span><strong data-i18n="desk.funk-pause-aktiv">Funk-Pause aktiv</strong></span><span class="toggle-control"><input id="radioHoldEnabled" type="checkbox"><span class="toggle-track" aria-hidden="true"></span></span></label>
               <label><span data-i18n="desk.funk-buttons-und-tasten">Funk-Buttons und Tasten</span> <small class="subtle" data-i18n="desk.werden-alle-gleichzeitig-erkannt">(werden alle gleichzeitig erkannt)</small></label>
@@ -601,7 +616,11 @@
         </div>
       </details>
     </section>
+    </div>
   </main>
+
+  <dialog id="onboardingDialog" class="onboarding" aria-labelledby="onboardingTitle"></dialog>
+  <div id="helpTip" class="help-tip" role="tooltip" hidden></div>
 
   <dialog id="updateDialog">
     <form method="dialog" class="dialog-card">
@@ -633,5 +652,7 @@
   <script src="./audio.js"></script>
   <script src="./radio-hold.js"></script>
   <script src="./renderer.js"></script>
+  <script src="./view.js"></script>
+  <script src="./onboarding.js"></script>
 </body>
 </html>

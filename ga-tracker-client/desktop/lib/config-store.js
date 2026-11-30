@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { normalizeRuntimeChannel } = require('./runtime-channel');
 const { normalizeRadioHoldSettings } = require('./radio-hold');
+const { normalizeWindowView } = require('./window-view');
 const {
   PILOT_PIN_REQUIREMENT,
   isValidPilotPin,
@@ -140,7 +141,10 @@ class TrackerConfigStore {
       startMinimized: normalizeBoolean(preferences.startMinimized, false),
       autoStartBridge: normalizeBoolean(preferences.autoStartBridge, false),
       stopBridgeWithTracker: normalizeBoolean(preferences.stopBridgeWithTracker, true),
-      uiLanguage: normalizeUiLanguage(preferences.uiLanguage)
+      uiLanguage: normalizeUiLanguage(preferences.uiLanguage),
+      windowView: normalizeWindowView(preferences.windowView),
+      // '' = the setup guide was never answered on this PC.
+      onboarding: ['done', 'skipped'].includes(preferences.onboarding) ? preferences.onboarding : ''
     };
   }
 
@@ -298,6 +302,22 @@ class TrackerConfigStore {
     return this.writeDesktop({
       ...desktop,
       preferences: { ...safeObject(desktop.preferences), uiLanguage: normalizeUiLanguage(language) }
+    });
+  }
+
+  setWindowView(view) {
+    const desktop = this.readDesktop();
+    return this.writeDesktop({
+      ...desktop,
+      preferences: { ...safeObject(desktop.preferences), windowView: normalizeWindowView(view) }
+    });
+  }
+
+  setOnboarding(result) {
+    const desktop = this.readDesktop();
+    return this.writeDesktop({
+      ...desktop,
+      preferences: { ...safeObject(desktop.preferences), onboarding: result === 'done' ? 'done' : 'skipped' }
     });
   }
 

@@ -43,9 +43,9 @@
     </script>
     <script src="i18n-core.js"></script>
     <script src="i18n/de.js"></script>
-    <script src="i18n/en.js?v=detour-fix-20261126"></script>
-    <script src="i18n/en-help.js?v=detour-fix-20261126"></script>
-    <script src="i18n/en-phrases.js?v=dispatch-confirm-20261126"></script>
+    <script src="i18n/en.js?v=setup-20261130"></script>
+    <script src="i18n/en-help.js?v=setup-20261130"></script>
+    <script src="i18n/en-phrases.js?v=setup-20261130"></script>
     <script src="i18n/en-picker.js"></script>
     <script src="i18n/en-formula.js"></script>
     <script>
@@ -163,11 +163,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icon-dark-180.png">
     <link rel="preload" href="vendor/leaflet/leaflet.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-    <link rel="preload" href="styles.css?v=device-gps-20261126" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="styles.css?v=setup-20261130" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="stylesheet" href="homebase-integration.css?v=homebase-foreground-20261014-01">
     <link rel="stylesheet" href="crew-presence.css?v=crew-fleet-20261103-01">
     <link rel="stylesheet" href="ppl-quiz.css?v=ppl-quiz-20261029-06">
     <link rel="stylesheet" href="media-player.css">
+    <link rel="stylesheet" href="setup-guide.css?v=setup-20261130">
     <link rel="stylesheet" href="briefing-envelope.css?v=briefing-envelope-20261029-11">
     <link rel="stylesheet" href="settings-toolroll.css?v=appearance-20261027-01">
     <link rel="stylesheet" href="navcom-skins.css?v=navcom-skins-20261022-04">
@@ -175,7 +176,7 @@
     <link rel="stylesheet" href="glareshield.css?v=appearance-20261028-05">
     <noscript>
         <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-        <link rel="stylesheet" href="styles.css?v=device-gps-20261126">
+        <link rel="stylesheet" href="styles.css?v=setup-20261130">
     </noscript>
 </head>
 <body class="boot-splash-active">
@@ -963,8 +964,8 @@
             🔑 Login
         </button>
         <div class="tracker-download" style="margin: 0 0 12px 0; display: flex; justify-content: center;">
-            <a href="https://github.com/iNherjer/GA-Dispatcher-Alpha/releases/download/tracker-desktop-v1.6.15/VFR-Multitool-Tracker-Setup-1.6.15.exe" class="btn-preset" style="font-size: 0.85em; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 8px 16px; background: rgba(77, 166, 255, 0.1); border: 1px solid var(--blue); color: var(--blue); border-radius: 6px; font-weight: bold; transition: all 0.2s; width: 100%; justify-content: center;">
-                <span>📥</span> Tracker Desktop 1.6.15 installieren
+            <a href="https://github.com/iNherjer/GA-Dispatcher-Alpha/releases/download/tracker-desktop-v1.7.0/VFR-Multitool-Tracker-Setup-1.7.0.exe" class="btn-preset" style="font-size: 0.85em; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 8px 16px; background: rgba(77, 166, 255, 0.1); border: 1px solid var(--blue); color: var(--blue); border-radius: 6px; font-weight: bold; transition: all 0.2s; width: 100%; justify-content: center;">
+                <span>📥</span> Tracker Desktop 1.7.0 installieren
             </a>
         </div>
         <div class="settings-sync-row">
@@ -972,11 +973,11 @@
                 <input type="checkbox" id="syncToggle" onchange="saveSyncToggle()" disabled>
                 <span class="slider"></span>
             </label>
-            <label for="syncToggle" id="autoSyncLabel" style="font-size: 12px; color: #888; cursor: pointer; user-select: none;">Auto-Sync</label>
+            <label for="syncToggle" id="autoSyncLabel" title="Speichert und lädt von selbst, solange du angemeldet bist. Am besten eingeschaltet lassen." data-i18n-title="settings.pilot.autoSyncTitle" style="font-size: 12px; color: #888; cursor: pointer; user-select: none;">Auto-Sync</label>
             
             <div style="display: flex; gap: 8px; flex: 1; justify-content: flex-end;">
-                <button class="btn-preset sync-req-btn" id="cloudPushBtn" style="flex: 1; margin: 0; height: 42px; background: #333; color: #4da6ff;" onclick="triggerCloudSave('manual')" disabled>☁️ Push</button>
-                <button class="btn-preset sync-req-btn" id="cloudPullBtn" style="flex: 1; margin: 0; height: 42px; background: #333; color: #f2c12e;" onclick="forceSyncLoad()" disabled>📥 Pull</button>
+                <button class="btn-preset sync-req-btn" id="cloudPushBtn" title="Jetzt in der Cloud speichern. Mit Auto-Sync passiert das von selbst." data-i18n-title="settings.pilot.pushTitle" style="flex: 1; margin: 0; height: 42px; background: #333; color: #4da6ff;" onclick="triggerCloudSave('manual')" disabled>☁️ Push</button>
+                <button class="btn-preset sync-req-btn" id="cloudPullBtn" title="Den zuletzt gespeicherten Stand aus der Cloud auf dieses Gerät holen. Mit Auto-Sync passiert das von selbst." data-i18n-title="settings.pilot.pullTitle" style="flex: 1; margin: 0; height: 42px; background: #333; color: #f2c12e;" onclick="forceSyncLoad()" disabled>📥 Pull</button>
             </div>
         </div>
 
@@ -1155,8 +1156,11 @@
     <button id="btnReportProblemEmail" onclick="window.openBugReportTestboard && openBugReportTestboard()" title="Öffnet das Testboard mit Pilot-ID, Gerätedaten und Debug-Log. Gesendet wird erst, wenn du dort auf Senden drückst. Ohne Pilot-ID öffnet sich ein E-Mail-Entwurf." data-i18n-title="footer.reportProblemTitle" style="display:block; width:min(320px, 96%); margin:8px auto 6px auto; padding:10px 12px; font-size:0.86em; font-weight:bold; color:#e5f2ff; background:linear-gradient(to bottom, #25435f, #14283c); border:1px solid #4a79a8; border-radius:7px; cursor:pointer; text-shadow:0 1px 0 rgba(0,0,0,0.45);">
         <span data-i18n="footer.reportProblem">🐞 Problem melden</span>
     </button>
+    <button id="openSetupGuideBtn" style="display:block; width:min(320px, 96%); margin:0 auto 8px auto; padding:9px 12px; font-size:0.85em; font-weight:bold; color:#dff0ff; background:linear-gradient(to bottom, #2f4f75, #1c2f46); border:1px solid #4a79a8; border-radius:7px; cursor:pointer;" onclick="window.openSetupGuide && openSetupGuide();">
+        <span data-i18n="footer.setupGuide">🚀 Einrichtung</span>
+    </button>
     <button id="openTutorialBtn" style="display:block; width:min(320px, 96%); margin:0 auto 8px auto; padding:9px 12px; font-size:0.85em; font-weight:bold; color:#dff0ff; background:linear-gradient(to bottom, #2f4f75, #1c2f46); border:1px solid #4a79a8; border-radius:7px; cursor:pointer;" onclick="window.openInteractiveTutorial && openInteractiveTutorial({ startIndex: 0 });">
-        📘 Tutorial
+        <span data-i18n="footer.tutorial">📘 Rundgang</span>
     </button>
     <nav class="legal-footer-links" aria-label="Rechtliches" data-i18n-aria-label="footer.legal">
         <a href="legal.html#impressum" data-i18n="footer.imprint">Impressum</a>
@@ -2999,7 +3003,7 @@
 <script defer src="mission-cloud-control-core.js"></script>
 <script defer src="cloud-sync-client.js"></script>
 <script defer src="mission-logbook-record-core.js?v=20261027-01"></script>
-<script defer src="sync.js?v=device-gps-20261126"></script>
+<script defer src="sync.js?v=setup-20261130"></script>
 <script defer src="homebase/homebase-asset-catalog.js?v=homebase-proximity-automation-optout-20260816-01"></script>
 <script defer src="homebase-capability-retry-core.js?v=homebase-capability-backoff-20260814-01"></script>
 <script defer src="homebase-scene-core.js?v=homebase-pack-people-20261112-01"></script>
@@ -3025,7 +3029,7 @@
 <script defer src="map-utility-tools.js?v=e6b-prewarm-20261029-01"></script>
 <script defer src="aircraft-mission-capability-core.js?v=aircraft-mission-party-20260817-01"></script>
 <script defer src="aircraft-mission-profile-core.js?v=aircraft-mission-capability-20260817-01"></script>
-<script defer src="app.js?v=dispatch-confirm-20261126"></script>
+<script defer src="app.js?v=setup-20261130"></script>
 <script defer src="briefing-envelope.js?v=briefing-envelope-20261029-11"></script>
 <script defer src="navcom-skins.js?v=navcom-skins-20261022-04"></script>
 <script defer src="analog-skins.js?v=quick-slot-touch-20261023-01"></script>
@@ -3060,7 +3064,8 @@
 <script defer src="media-player-ui.js"></script>
 <script defer src="media-player-client.js"></script>
 <script defer src="clock-skins.js"></script>
-<script defer src="tutorial.js?v=mission-airport-types-20260728-01"></script>
+<script defer src="setup-guide.js?v=setup-20261130"></script>
+<script defer src="tutorial.js?v=setup-20261130"></script>
 <script src="map-profile-controls.js"></script>
 <script src="display-clock.js"></script>
 <script src="map-display-controls.js?v=map-weather-quick-20261123"></script>

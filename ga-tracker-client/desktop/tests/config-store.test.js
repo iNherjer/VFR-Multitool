@@ -70,7 +70,9 @@ test('credentials are encrypted in app data while personal tracker config is pre
     startMinimized: true,
     autoStartBridge: true,
     stopBridgeWithTracker: false,
-    uiLanguage: 'de'
+    uiLanguage: 'de',
+    windowView: 'compact',
+    onboarding: ''
   });
 });
 
@@ -119,7 +121,9 @@ test('startup preferences default to automatic tracker start and visible window'
     startMinimized: false,
     autoStartBridge: false,
     stopBridgeWithTracker: true,
-    uiLanguage: 'de'
+    uiLanguage: 'de',
+    windowView: 'compact',
+    onboarding: ''
   });
 });
 

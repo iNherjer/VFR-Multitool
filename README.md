@@ -46,7 +46,7 @@ Die Pilot-ID ist dein gemeinsames Profil. Eine **PIN aus 4 bis 8 Ziffern** schü
 
 1. Eine eigene, eindeutige Pilot-ID und eine PIN eintragen.
 2. **Login** anklicken. Eine noch freie ID wird dabei registriert; für eine vorhandene ID brauchst du deren PIN.
-3. **Auto-Sync** aktivieren, wenn gespeicherte Inhalte automatisch abgeglichen werden sollen.
+3. **Auto-Sync** ist von Anfang an eingeschaltet und gleicht gespeicherte Inhalte von selbst ab.
 4. Auf Tablet, Zweitgerät und im Tracker dieselbe ID und PIN verwenden.
 
 **Push** schreibt den aktuellen Stand in die Cloud. **Pull** holt den Cloud-Stand auf das Gerät. Bei unterschiedlichen Ständen zuerst prüfen, welches Gerät die gewünschten Daten enthält.
@@ -72,7 +72,7 @@ Die Anbieter regeln Kontingente und Abrechnung. KI-Briefings und KI-Stimmen kön
 
 Die **Pilot-ID + PIN** ordnen die Verbindung deinem Piloten zu. Der **Web-API-Key** ermöglicht KI-Briefings im jeweiligen Browser. Der **Voice-Key im Tracker** ermöglicht die zentrale KI-Sprachausgabe, auch für EFB und Toolbar.
 
-Browser und Tracker speichern diese Zugänge getrennt. Der Web-Key wird nicht über dein Pilotenprofil synchronisiert. Auf einem weiteren Web-Gerät trägst du ihn erneut ein. Der Startdialog bietet an, ihn für weitere Besuche auf diesem Gerät zu merken; lokaler Website-Speicher ist nicht verschlüsselt. Der Tracker schützt seinen gespeicherten Voice-Key mit deinem Windows-Konto.
+Browser und Tracker speichern diese Zugänge getrennt. Der Web-Key wird nicht über dein Pilotenprofil synchronisiert. Auf einem weiteren Web-Gerät trägst du ihn erneut ein. Die Einrichtung bietet direkt nach dem Speichern an, ihn zu kopieren oder als Textdatei zu sichern. Die Datei enthält den Schlüssel lesbar: nur auf dem eigenen Gerät ablegen und danach löschen. Der Startdialog bietet an, ihn für weitere Besuche auf diesem Gerät zu merken; lokaler Website-Speicher ist nicht verschlüsselt. Der Tracker schützt seinen gespeicherten Voice-Key mit deinem Windows-Konto.
 
 Teile PIN und API-Keys nicht über Pinnwände oder Screenshots. Die für KI-Anfragen benötigten Inhalte werden an deinen ausgewählten Anbieter gesendet.
 
@@ -389,6 +389,8 @@ Pro Programm kannst du Reaktion, Empfindlichkeit und **Auslösen nach** festlege
 
 Den Windows-Tracker über den Download in **Einstellungen → Pilot Identity & Sync** installieren. Das Programm lädt seine passende Tracker-Version und prüft Updates.
 
+Beim ersten Start führt die **Einrichtung** durch Schlüssel, Anmeldung und Zusatzpakete. Sie lässt sich überspringen und später erneut öffnen. Das Fenster gibt es **kompakt** oder in einer **großen Ansicht** mit Menü und Erklärungen; dort heißt das Modul Konto **Anmeldung**.
+
 Unter **Konto** dieselbe Pilot-ID und PIN wie in der Web-App eintragen, dann **Prüfen & verbinden** wählen. Der Tracker prüft ein vorhandenes Profil; eine neue ID legst du zuerst in der Web-App über Login an.
 
 Der Tracker und die Web-App müssen zum selben Piloten angemeldet sein. Eine Desktop-App-Version, eine Tracker-Version und eine EFB-Paketversion sind unterschiedliche Bestandteile; sie müssen nicht dieselbe Versionsnummer tragen.
@@ -529,7 +531,7 @@ Richtige Pilot-ID, erfolgreiche Anmeldung, Auto-Sync und Crew-Code kontrollieren
 
 ### Hilfe und Rückmeldung
 
-Die [geführte Einrichtung](onboarding.html) erklärt die ersten Schritte. Das integrierte **Tutorial** bleibt über die App erreichbar. **Problem melden** öffnet das [Testboard](testboard.html) mit Pilot-ID, Gerätedaten und Debug-Log; gesendet wird erst, wenn du dort auf Senden drückst. Ohne Pilot-ID entsteht wie bisher ein E-Mail-Entwurf. Für Ideen und Fragen gibt es die [Discord-Community](https://discord.gg/xzXQXey2N8).
+Die [geführte Einrichtung](onboarding.html) erklärt die ersten Schritte. In der App findest du ganz unten die **Einrichtung** und den **Rundgang**. **Problem melden** öffnet das [Testboard](testboard.html) mit Pilot-ID, Gerätedaten und Debug-Log; gesendet wird erst, wenn du dort auf Senden drückst. Ohne Pilot-ID entsteht wie bisher ein E-Mail-Entwurf. Für Ideen und Fragen gibt es die [Discord-Community](https://discord.gg/xzXQXey2N8).
 
 ### Datenquellen und Grenzen
 

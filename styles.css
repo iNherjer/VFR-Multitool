@@ -20601,7 +20601,7 @@ body.theme-win95.win95-settings-window-open .settings-toggle-chevron {
 #gaTutorialOverlay .ga-tut-title,
 #gaTutorialWindow .ga-tut-title,
 .ga-tut-title {
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 700;
     color: #f5fbff;
 }
@@ -20611,8 +20611,8 @@ body.theme-win95.win95-settings-window-open .settings-toggle-chevron {
 .ga-tut-close {
     border: 1px solid #47617f;
     border-radius: 6px;
-    background: #1b2735;
-    color: #d9ebff;
+    background: #1b2735 !important;
+    color: #d9ebff !important;
     width: 30px;
     height: 30px;
     cursor: pointer;
@@ -20623,7 +20623,7 @@ body.theme-win95.win95-settings-window-open .settings-toggle-chevron {
 .ga-tut-body {
     overflow: auto;
     padding: 12px;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.45;
 }
 
@@ -20675,13 +20675,13 @@ body.theme-win95.win95-settings-window-open .settings-toggle-chevron {
 #gaTutorialOverlay .ga-tut-btn,
 #gaTutorialWindow .ga-tut-btn,
 .ga-tut-btn {
-    border: 1px solid #4a6582;
+    border: 1px solid #4a6582 !important;
     border-radius: 7px;
-    background: #1a2734;
-    color: #d9ebff;
-    font-size: 12px;
+    background: #1a2734 !important;
+    color: #d9ebff !important;
+    font-size: 14px;
     font-weight: 600;
-    padding: 8px 12px;
+    padding: 10px 14px;
     cursor: pointer;
 }
 
@@ -20695,15 +20695,15 @@ body.theme-win95.win95-settings-window-open .settings-toggle-chevron {
 #gaTutorialOverlay .ga-tut-btn-primary,
 #gaTutorialWindow .ga-tut-btn-primary,
 .ga-tut-btn-primary {
-    background: linear-gradient(180deg, #4c93d7, #2f6fa8);
-    color: #fff;
-    border-color: #5ea5ea;
+    background: linear-gradient(180deg, #4c93d7, #2f6fa8) !important;
+    color: #fff !important;
+    border-color: #5ea5ea !important;
 }
 
 #gaTutorialOverlay .ga-tut-btn-ghost,
 #gaTutorialWindow .ga-tut-btn-ghost,
 .ga-tut-btn-ghost {
-    background: #162231;
+    background: #162231 !important;
 }
 
 .ga-tut-target {
@@ -20711,55 +20711,6 @@ body.theme-win95.win95-settings-window-open .settings-toggle-chevron {
     outline-offset: 0 !important;
     box-shadow: 0 0 16px rgba(122, 198, 255, 0.35) !important;
     border-radius: 8px;
-}
-
-.ga-tut-inline-box {
-    margin-top: 10px;
-    border: 1px solid rgba(124, 196, 255, 0.35);
-    border-radius: 8px;
-    background: rgba(22, 33, 46, 0.85);
-    padding: 10px;
-}
-
-.ga-tut-inline-box label {
-    display: block;
-    font-size: 11px;
-    color: #a6c2dd;
-    margin: 0 0 4px 0;
-}
-
-.ga-tut-inline-box input {
-    width: 100%;
-    margin: 0 0 8px 0;
-    box-sizing: border-box;
-    border: 1px solid #496585;
-    border-radius: 6px;
-    padding: 7px 8px;
-    background: #111a25;
-    color: #e8f4ff;
-    font-family: monospace;
-}
-
-.ga-tut-inline-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.ga-tut-inline-actions button {
-    border: 1px solid #4f6e8f;
-    border-radius: 6px;
-    background: #1a293a;
-    color: #d9ebff;
-    padding: 7px 10px;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.ga-tut-inline-msg {
-    margin-top: 8px;
-    font-size: 11px;
-    color: #9fc0e0;
 }
 
 @media (max-width: 700px) {
@@ -22361,14 +22312,14 @@ body.theme-retro .appearance-switch button[aria-pressed="true"] { background: va
     text-shadow: none;
 }
 :root[data-appearance="light"] body:not(.theme-ops1940):not(.theme-win95) .version-info #localFreshnessDisplay { color: #144a85 !important; }
-:root[data-appearance="light"] body:not(.theme-ops1940):not(.theme-win95) .version-info > button:not(#btnReportProblemEmail):not(#openTutorialBtn) {
+:root[data-appearance="light"] body:not(.theme-ops1940):not(.theme-win95) .version-info > button:not(#btnReportProblemEmail):not(#openTutorialBtn):not(#openSetupGuideBtn) {
     color: #22344a !important;
     border-color: #4f6680 !important;
     background: rgba(255, 255, 255, 0.55) !important;
     opacity: 0.9 !important;
     text-shadow: none;
 }
-:root[data-appearance="light"] body:not(.theme-ops1940):not(.theme-win95) .version-info > button:not(#btnReportProblemEmail):not(#openTutorialBtn):hover { opacity: 1 !important; }
+:root[data-appearance="light"] body:not(.theme-ops1940):not(.theme-win95) .version-info > button:not(#btnReportProblemEmail):not(#openTutorialBtn):not(#openSetupGuideBtn):hover { opacity: 1 !important; }
 :root[data-appearance="light"] body:not(.theme-ops1940):not(.theme-win95) .legal-footer-links a { color: #144a85; }
 :root[data-appearance="light"] body:not(.theme-ops1940):not(.theme-win95) .legal-footer-links a:hover { color: #0a2c52; border-bottom-color: #0a2c52; }
 :root[data-appearance="light"] body:not(.theme-ops1940):not(.theme-win95) .support-donate-prompt { color: #26303b; }

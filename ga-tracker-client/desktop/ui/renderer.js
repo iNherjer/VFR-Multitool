@@ -1128,7 +1128,8 @@ elements.startButton.addEventListener('click', async () => {
     elements.formMessage.className = 'form-message error';
     elements.formMessage.textContent = _dT('Bitte zuerst Pilot-ID und PIN speichern.');
     const trackerPanel = elements.pilotIdInput.closest('[data-module-panel]');
-    if (trackerPanel) trackerPanel.open = true;
+    if (window.GADesktopView?.isFull()) window.GADesktopView.show('account');
+    else if (trackerPanel) trackerPanel.open = true;
     elements.pilotIdInput.focus();
   }
 });
@@ -1202,6 +1203,7 @@ elements.autostartLaunchButton.addEventListener('click', async () => {
     if (result?.tracker?.needsCredentials) {
       elements.formMessage.className = 'form-message error';
       elements.formMessage.textContent = _dT('Bitte zuerst Pilot-ID und PIN speichern. Die übrigen Programme wurden trotzdem gestartet.');
+      if (window.GADesktopView?.isFull()) window.GADesktopView.show('account');
     }
   } finally {
     autostartLaunchPending = false;
@@ -1211,8 +1213,8 @@ elements.autostartLaunchButton.addEventListener('click', async () => {
 elements.aptTestLogButton.addEventListener('click', async () => {
   const result = await window.trackerDesktop.showAptTestLog();
   if (result?.missing) {
-    elements.formMessage.className = 'form-message';
-    elements.formMessage.textContent = _dT(result.message);
+    elements.mapTileCacheMessage.className = 'form-message';
+    elements.mapTileCacheMessage.textContent = _dT(result.message);
   }
 });
 elements.openFolderButton.addEventListener('click', () => window.trackerDesktop.openDataFolder());
@@ -1343,7 +1345,8 @@ for (const button of document.querySelectorAll('[data-update-choice]')) {
 
 for (const panel of document.querySelectorAll('[data-module-panel]')) {
   panel.addEventListener('toggle', () => {
-    if (!panel.open) return;
+    // The large view shows several panels on one page.
+    if (!panel.open || window.GADesktopView?.isFull()) return;
     for (const other of document.querySelectorAll('[data-module-panel]')) {
       if (other !== panel) other.open = false;
     }
