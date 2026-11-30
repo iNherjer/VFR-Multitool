@@ -131,6 +131,22 @@ try {
   assert.equal(await page.locator('#gaSetupGuide[open]').count(), 0);
   await page.context().close();
 
+  // Slow line: the app waits for its later scripts instead of getting stuck in the splash
+  for (const late of ['board.js', 'passenger-voice.js', 'mission-followup.js']) {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+    await page.route(`**/${late}*`, async (route) => { await new Promise((resolve) => setTimeout(resolve, 2500)); await route.continue(); });
+    await page.goto(base);
+    await page.waitForFunction(() => { const splash = document.getElementById('bootSplash'); return !splash || getComputedStyle(splash).display === 'none' || getComputedStyle(splash).opacity === '0'; }, null, { timeout: 15000 });
+    await guide(page).waitFor();
+    assert.deepEqual(errors, [], late);
+    assert.ok(await page.evaluate(() => localStorage.getItem('ga_pinboard')));
+    await context.close();
+  }
+
   // Phone
   page = await start({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
   await guide(page).waitFor(); await shot(page, 'm1'); await click(page, 'Los geht'); await click(page, 'Ich bin neu hier'); await shot(page, 'm2');
@@ -151,9 +167,41 @@ try {
     for (let index = 1; index <= total; index += 1) {
       const seen = await page.waitForFunction(() => document.getElementById('gaTutorialSpotlight').classList.contains('active'), null, { timeout: 8000 }).then(() => true, () => false);
       if (!seen) console.log(theme, 'no highlight at', index, await page.locator('#gaTutTitle').textContent());
-      if ([2, 9].includes(index)) { await page.waitForTimeout(900); await shot(page, `th-${theme}-${index}`); }
+      if ([2, 10].includes(index)) { await page.waitForTimeout(900); await shot(page, `th-${theme}-${index}`); }
       await page.locator('#gaTutNextBtn').click();
     }
+    await page.context().close();
+  }
+  // Example mission: complete pages, buttons only explain themselves, nothing remains
+  for (const [theme, options] of [['classic', {}], ['retro', {}], ['navcom', {}], ['ops1940', {}], ['win95', {}], ['classic', { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }]]) {
+    page = await start(options, { ga_onboarding_seen_v1: '1', ga_ai_key_startup_dismissed: 'true' });
+    await page.waitForTimeout(1200);
+    await page.waitForFunction(() => { const splash = document.getElementById('bootSplash') || document.querySelector('.boot-splash'); return !splash || getComputedStyle(splash).display === 'none' || getComputedStyle(splash).opacity === '0' || getComputedStyle(splash).visibility === 'hidden'; }, null, { timeout: 30000 });
+    await page.waitForTimeout(800);
+    await page.evaluate((name) => setTheme(name), theme);
+    await page.waitForTimeout(400);
+    const state = () => page.evaluate(() => [...document.querySelectorAll('#briefingBox [id]')].filter((el) => !el.closest('.leaflet-pane, svg') && !/Canvas|miniMap/.test(el.id)).map((el) => [el.id, el.className, el.style.cssText.replace(/\bpx\b/g, ''), el.children.length ? '' : el.textContent]));
+    const stored = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) => /pinboard|mission|brief/.test(key))));
+    const [before, storedBefore] = [await state(), await stored()];
+    await page.evaluate(() => openInteractiveTutorial({ startIndex: 7 }));
+    await page.waitForFunction(() => document.getElementById('gaTutorialSpotlight').classList.contains('active'), null, { timeout: 9000 });
+    const pages = await page.evaluate(() => [1, 2, 3, 4, 5].map((n) => document.getElementById('notePage' + n).innerText));
+    assert.match(pages[0], /Lena, Tom/); assert.match(pages[1], /Pfullendorf/); assert.match(pages[2], /118\.390/); assert.match(pages[3], /Bodensee-Airport/);
+    assert.ok(!pages.join(' ').match(/Sucht Pisten|Warte auf Daten|Lade Höhen/), pages.join('|'));
+    for (const selector of ['.briefing-save-pin', '.briefing-export-pin', '.briefing-pdf-pin', '#miniMap', '#wikiDestImage', '#wikiDestLinks a']) {
+      await page.evaluate((sel) => document.querySelector('#notesStack ' + sel).click(), selector);
+      assert.ok((await page.locator('.ga-tut-hint').textContent()).length > 10, selector);
+    }
+    assert.deepEqual(page.alerts, []);
+    assert.equal(page.context().pages().length, 1);
+    for (let n = 0; n < 5; n += 1) { await page.evaluate((i) => GATutorialDemo.page(i), n); await page.waitForTimeout(700); await shot(page, `demo-${theme}${options.isMobile ? '-phone' : ''}-${n + 1}`); }
+    await page.evaluate(() => closeInteractiveTutorial());
+    await page.waitForTimeout(300);
+    const after = await state();
+    assert.deepEqual(after.filter((entry, i) => JSON.stringify(entry) !== JSON.stringify(before[i])).filter(([id]) => !/notesStack/.test(id)), [], `${theme}: restored`);
+    assert.equal(await stored(), storedBefore);
+    assert.equal(await page.locator('.ga-tut-overlay').count(), 0);
+    assert.deepEqual(page.errors, []);
     await page.context().close();
   }
   console.log('ok');

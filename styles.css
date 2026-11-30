@@ -20706,6 +20706,27 @@ body.theme-win95.win95-settings-window-open .settings-toggle-chevron {
     background: #162231 !important;
 }
 
+@media (min-width: 1000px) {
+    #gaTutorialWindow .ga-tut-window { width: 352px; }
+}
+
+/* Paper stays light in every look: these briefing texts were white or pale on white. */
+body.theme-win95 .note-manifest :is(span, strong) { color: #111 !important; }
+body:not(.theme-retro):not(.theme-navcom):not(.theme-ops1940):not(.theme-win95) #notePage2 label[style] span { color: #333 !important; }
+
+.ga-tut-hint { margin: 10px 0 0; border-radius: 8px; padding: 9px 12px; background: rgba(84, 184, 255, 0.14); }
+.ga-tut-overlay { display: block; overflow: hidden; }
+#miniMap > .ga-tut-overlay { position: absolute; inset: 0; z-index: 1000; }
+#miniMap { position: relative; }
+.ga-tut-map, .ga-tut-profile { display: block; width: 100%; height: 100%; }
+.ga-tut-profile { height: auto; border-radius: 4px; }
+.ga-tut-navlog { width: 100%; border-collapse: collapse; color: var(--navlog-text); font: bold 13px/1.4 'Courier New', monospace; text-align: left; }
+.ga-tut-navlog th, .ga-tut-navlog .total td { color: var(--navlog-heading); }
+.ga-tut-navlog th { border-bottom: 2px solid var(--navlog-border); }
+.ga-tut-navlog td { border-bottom: 1px dashed var(--navlog-border); padding: 7px 4px 7px 0; }
+.ga-tut-credit { font-size: 10px; }
+.ga-tut-credit a { color: inherit; }
+
 .ga-tut-target {
     outline: 2px solid rgba(122, 198, 255, 0.85) !important;
     outline-offset: 0 !important;

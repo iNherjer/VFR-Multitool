@@ -10,7 +10,6 @@
     "settings.pilot.autoSyncTitle": "Saves and loads by itself while you are signed in. Best left on.",
     "footer.setupGuide": "🚀 Setup",
     "footer.tutorial": "📘 Tour",
-    "tutorial.demoHeading": "Course 132°",
     'homebase.open': 'Open Homebase Designer',
     'homebase.blueprintAlt': 'Blueprint of a general aviation homebase with hangar and propeller aircraft',
     'homebase.close': 'Close Homebase',

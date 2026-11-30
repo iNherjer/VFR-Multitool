@@ -7741,7 +7741,9 @@ function bootAppOnce() {
     });
 }
 
-if (document.readyState === 'loading') {
+// Deferred scripts run while the state is already 'interactive'. Only DOMContentLoaded guarantees
+// that the later ones (board.js, sync parts) are there; booting earlier broke the first start.
+if (document.readyState !== 'complete') {
     document.addEventListener('DOMContentLoaded', bootAppOnce, { once: true });
 } else {
     setTimeout(bootAppOnce, 0);

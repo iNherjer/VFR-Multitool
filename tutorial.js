@@ -1,8 +1,7 @@
 (function () {
     // UI language (i18n-core.js): _tutT = exact German sentence, _tutK = key with German fallback.
     function _tutT(text) { return window.GAI18n ? window.GAI18n.phrase(text) : text; }
-    function _tutK(key, german, vars) { return window.GAI18n ? window.GAI18n.t(key, vars, german) : german; }
-    const L = (de, en) => (window.GAI18n && window.GAI18n.getLanguage() === 'en' ? en : de);
+        const L = (de, en) => (window.GAI18n && window.GAI18n.getLanguage() === 'en' ? en : de);
     const TUTORIAL_SEEN_KEY = 'ga_onboarding_seen_v1';
     const TUTORIAL_LAST_STEP_KEY = 'ga_onboarding_last_step_v1';
 
@@ -12,15 +11,8 @@
         index: 0,
         cleanup: [],
         previousUiState: null,
-        demoBriefing: null,
         ticket: 0
     };
-
-    const BRIEFING_DEMO_IDS = [
-        'mTitle', 'mStory', 'mDepICAO', 'mDepName', 'mDepCoords', 'mDepRwy',
-        'mDestICAO', 'mDestName', 'mDestCoords', 'mDestRwy', 'mPay', 'mWeight',
-        'mDistNote', 'mHeadingNote', 'mETENote'
-    ];
 
     function isElementVisible(el) {
         if (!el) return false;
@@ -83,65 +75,22 @@
     }
 
     function activateTutorialDemoBriefing() {
-        const box = document.getElementById('briefingBox');
-        if (!box || box.style.display === 'block' || state.demoBriefing) return;
-
-        const snapshot = {
-            boxDisplay: box.style.display || '',
-            values: {}
-        };
-        BRIEFING_DEMO_IDS.forEach((id) => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            snapshot.values[id] = {
-                text: el.innerText,
-                html: el.innerHTML
-            };
+        window.GATutorialDemo?.show((text) => {
+            const body = document.getElementById('gaTutBody');
+            if (!body) return;
+            let hint = body.querySelector('.ga-tut-hint');
+            if (!hint) {
+                hint = document.createElement('p');
+                hint.className = 'ga-tut-hint';
+                hint.setAttribute('role', 'status');
+                body.append(hint);
+            }
+            hint.textContent = text;
         });
-        state.demoBriefing = snapshot;
-
-        const setText = (id, text) => {
-            const el = document.getElementById(id);
-            if (el) el.innerText = text;
-        };
-        const setHtml = (id, html) => {
-            const el = document.getElementById(id);
-            if (el) el.innerHTML = html;
-        };
-
-        setHtml('mTitle', L('Beispielauftrag', 'Example mission'));
-        setText('mStory', L('Drei Freunde möchten einen Tag am Bodensee verbringen. Du fliegst sie hin. Dieser Beispielauftrag gehört zum Rundgang und verschwindet danach wieder.', 'Three friends want to spend a day at Lake Constance. You fly them there. This example mission belongs to the tour and disappears afterwards.'));
-        setText('mDepICAO', 'EDTW');
-        setText('mDepName', 'Wing Field');
-        setText('mDepCoords', '48.02, 8.53');
-        setText('mDepRwy', 'RWY 09/27');
-        setText('mDestICAO', 'EDNY');
-        setText('mDestName', 'Friedrichshafen');
-        setText('mDestCoords', '47.67, 9.51');
-        setText('mDestRwy', 'RWY 06/24');
-        setText('mPay', '3 PAX');
-        setText('mWeight', '~ 240 kg');
-        setText('mDistNote', '82 NM');
-        setText('mHeadingNote', _tutK('tutorial.demoHeading', 'Kurs 132°'));
-        setText('mETENote', '0h 43m');
-        box.style.display = 'block';
-        window.gaBriefingEnvelope?.receive();
     }
 
     function deactivateTutorialDemoBriefing() {
-        const box = document.getElementById('briefingBox');
-        const snap = state.demoBriefing;
-        if (!snap) return;
-
-        BRIEFING_DEMO_IDS.forEach((id) => {
-            const el = document.getElementById(id);
-            const prev = snap.values[id];
-            if (!el || !prev) return;
-            el.innerHTML = prev.html;
-        });
-        if (box) box.style.display = snap.boxDisplay;
-        state.demoBriefing = null;
-        window.gaBriefingEnvelope?.receive();
+        window.GATutorialDemo?.hide();
     }
 
     function syncBriefingModeForStep(step) {
@@ -219,9 +168,11 @@
     const briefingOpen = () => document.getElementById('briefingEnvelope')?.classList.contains('is-open');
     const briefingMoving = () => document.getElementById('briefingEnvelope')?.classList.contains('is-moving');
     function openBriefing() {
+        window.GATutorialDemo?.page(0);
         if (!briefingOpen()) later(() => window.gaBriefingEnvelope?.open(), 150);
     }
     function closeBriefing() {
+        window.GATutorialDemo?.page(0);
         if (briefingOpen()) window.gaBriefingEnvelope?.close();
     }
     const briefingReady = () => !window.gaBriefingEnvelope || (briefingOpen() && !briefingMoving() && isElementVisible(document.getElementById('notePage1')));
@@ -282,9 +233,16 @@
             {
                 title: L(`Das Briefing lesen`, `Reading the briefing`),
                 selector: ['#notePage1', '#notesStack', '#briefingBox'],
-                body: L(`<p>Hier stehen Geschichte, Strecke, Kurs, Flugzeit und Ladung. Klickst du auf den Stapel, blätterst du zur nächsten Seite mit Wetter und Platzinfos.</p><p>Mit der <strong>Büroklammer</strong> legst du alles wieder in den Umschlag.</p>`,
-                    `<p>Here you find the story, route, course, flight time and load. Click the stack to turn to the next page with weather and airfield info.</p><p>The <strong>paper clip</strong> puts everything back into the envelope.</p>`),
+                body: L(`<p>Auf der ersten Seite stehen die Geschichte, wer und was mitfliegt, und Strecke, Kurs und Flugzeit. Dahinter liegen weitere Seiten.</p><p>Mit der <strong>Büroklammer</strong> legst du alles wieder in den Umschlag.</p>`,
+                    `<p>The first page holds the story, who and what flies along, and route, course and flight time. More pages lie behind it.</p><p>The <strong>paper clip</strong> puts everything back into the envelope.</p>`),
                 useDemoBriefing: true, readyWhen: briefingReady, beforeEnter: () => { toMain(); openBriefing(); }
+            },
+            {
+                title: L(`Alles über dein Ziel`, `All about your destination`),
+                selector: ['#notePage4', '#notesStack'],
+                body: L(`<p>Der Stapel hat fünf Seiten: Auftrag, Flugplan, Infos zum Startplatz, Infos zum Ziel und das Höhenprofil. Hier siehst du die <strong>Infos zum Ziel</strong> mit Foto, Piste und Funkfrequenzen.</p>${document.body.classList.contains('theme-win95') ? '<p>Die Seiten liegen in diesem Design untereinander.</p>' : '<p>Ein Klick auf die rechte Hälfte blättert vor, auf die linke Hälfte zurück. Probier es ruhig aus!</p>'}`,
+                    `<p>The stack has five pages: mission, flight log, departure info, destination info and the height profile. Here you see the <strong>destination info</strong> with photo, runway and radio frequencies.</p>${document.body.classList.contains('theme-win95') ? '<p>In this look the pages lie one below the other.</p>' : '<p>A click on the right half turns forward, on the left half back. Go ahead and try it!</p>'}`),
+                useDemoBriefing: true, readyWhen: () => briefingReady(), beforeEnter: () => { toMain(); openBriefing(); window.GATutorialDemo?.page(3); }
             },
             {
                 title: L(`Speichern und mitnehmen`, `Save and take along`),
@@ -518,6 +476,7 @@
 
         localStorage.setItem(TUTORIAL_LAST_STEP_KEY, String(state.index || 0));
         document.querySelectorAll('.ga-tut-target').forEach((el) => el.classList.remove('ga-tut-target'));
+        window.GATutorialDemo?.page(0);
         deactivateTutorialDemoBriefing();
 
         restoreUiState();
@@ -786,6 +745,7 @@
     if (window.GAI18n && typeof window.GAI18n.onChange === 'function') {
         window.GAI18n.onChange(() => {
             if (!state.active) return;
+            deactivateTutorialDemoBriefing();
             state.steps = buildSteps();
             renderStep();
         });
