@@ -12,7 +12,7 @@ const pack = (name, version) => ({ phase: 'ready', installed: !fresh, installedC
 const off = { process: 'stopped', relay: 'waiting', relayCloudflare: 'waiting', relayRender: 'waiting', simulator: 'waiting', telemetry: 'off', detail: 'Tracker ist nicht gestartet.', logs: [] };
 const live = { process: 'running', relay: 'connected', relayCloudflare: 'connected', relayRender: 'connected', simulator: 'connected', telemetry: 'live', detail: 'Live-Daten werden übertragen.', logs: [{ at: Date.now(), line: 'SimConnect verbunden' }, { at: Date.now(), line: 'Relay verbunden' }] };
 const state = {
-  appVersion: '1.7.0', trackerVersion: 'v666',
+  appVersion: '1.7.1', trackerVersion: 'v666',
   settings: { pilotId: fresh ? '' : 'Foxtrot-Mike-764', hasPin: !fresh, voiceProvider: 'gemini', hasVoiceApiKey: !fresh, runtimeChannel: 'stable', desktopUpdatePolicy: 'ask', updatePolicy: 'ask', homebaseUpdatePolicy: 'ask', efbUpdatePolicy: 'ask', bridgeUpdatePolicy: 'ask',
     autoStartTracker: true, startMinimized: false, autoStartBridge: false, stopBridgeWithTracker: true, uiLanguage: 'de', windowView: fresh || scenario === 'compact' ? 'compact' : 'full', onboarding: fresh ? '' : 'done',
     mediaDuck: { enabled: true, factor: 0.2 }, audioOutputDeviceId: '',
