@@ -3,14 +3,14 @@
   "channel": "stable",
   "available": true,
   "packageName": "vfr-multitool-efb",
-  "packageVersion": "0.4.27",
-  "releaseTag": "efb-app-v0.4.27",
-  "publishedAt": "2026-11-10T10:35:28.000Z",
+  "packageVersion": "0.4.28",
+  "releaseTag": "efb-app-v0.4.28",
+  "publishedAt": "2026-11-20T05:11:18.822Z",
   "message": "",
   "archive": {
-    "name": "vfr-multitool-efb-0.4.27.zip",
-    "url": "https://github.com/iNherjer/GA-Dispatcher-Alpha/releases/download/efb-app-v0.4.27/vfr-multitool-efb-0.4.27.zip",
-    "size": 456305,
-    "sha256": "6cb56431520160082ccbc1dc79d0483bd38dadb5be1b451203920847ef307c88"
+    "name": "vfr-multitool-efb-0.4.28.zip",
+    "url": "https://github.com/iNherjer/GA-Dispatcher-Alpha/releases/download/efb-app-v0.4.28/vfr-multitool-efb-0.4.28.zip",
+    "size": 461998,
+    "sha256": "4dbe51019a708246b2ff1ad68e5b533cc835593306f0ff863b3dccf394c6b088"
   }
 }
