@@ -25,7 +25,13 @@
 #gaSetupGuide .sg-box { border-radius: 12px; padding: 15px 18px; background: rgba(84, 184, 255, 0.09); }
 #gaSetupGuide .sg-box p:last-child { margin-bottom: 0; }
 #gaSetupGuide .sg-body > p.sg-box { margin-bottom: 16px; }
-#gaSetupGuide .sg-take { margin: 6px 0 14px; }
+#gaSetupGuide .sg-take { margin: 6px 0 14px; padding: 0 18px; }
+#gaSetupGuide .sg-take[open] { padding-bottom: 16px; }
+#gaSetupGuide .sg-take > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; color: #edf6ff; font-size: 15px; font-weight: 700; list-style: none; cursor: pointer; }
+#gaSetupGuide .sg-take > summary::-webkit-details-marker { display: none; }
+#gaSetupGuide .sg-take > summary::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid #6cc3ff; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+#gaSetupGuide .sg-take[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+#gaSetupGuide .sg-take > summary:focus-visible { outline: 2px solid #54b8ff; outline-offset: 2px; }
 #gaSetupGuide .sg-body .sg-warn { margin-bottom: 12px; color: #ffdca3; }
 #gaSetupGuide .sg-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 14px; }
 #gaSetupGuide .sg-choice { min-height: 48px !important; border: 1.5px solid rgba(147, 177, 202, 0.3) !important; border-radius: 12px !important; padding: 13px 15px !important; color: #edf6ff !important; background: rgba(5, 15, 25, 0.35) !important; font-size: 15px !important; text-align: left; cursor: pointer; }

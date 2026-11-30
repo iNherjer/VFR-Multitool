@@ -76,6 +76,10 @@ try {
   await shot(page, 'w3-key');
   await fill(0, 'GOODKEY');
   assert.match(await submit(), /Geprüft/);
+  assert.equal(await guide(page).getByRole('button', { name: 'Als Textdatei' }).isVisible(), false, 'closed at first');
+  await shot(page, 'w3a-closed');
+  assert.ok(await page.evaluate(() => document.querySelector('.sg-take').getBoundingClientRect().bottom <= document.querySelector('.sg-foot').getBoundingClientRect().top + 1), 'visible after saving');
+  await guide(page).getByText('API-Schlüssel speichern').click();
   const [download] = await Promise.all([page.waitForEvent('download'), click(page, 'Als Textdatei')]);
   assert.equal(download.suggestedFilename(), 'VFR-Multitool-Gemini-API-Key.txt');
   assert.match(fs.readFileSync(await download.path(), 'utf8'), /\r\nGOODKEY\r\n/);

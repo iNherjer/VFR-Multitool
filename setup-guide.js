@@ -156,14 +156,14 @@
         setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
     function takeAlong() {
-        const box = el('div', 'sg-box sg-take');
+        const box = el('details', 'sg-box sg-take');
         const links = el('div', 'sg-links');
         const copy = button(L('Schlüssel kopieren', 'Copy key'), 'sg-button', async () => {
             try { await navigator.clipboard.writeText(savedKey.key); copy.textContent = L('✓ Kopiert', '✓ Copied'); }
             catch (_) { copy.textContent = L('Kopieren nicht möglich', 'Cannot copy'); }
         });
         links.append(copy, button(L('Als Textdatei speichern', 'Save as text file'), 'sg-button', downloadKey));
-        box.append(el('strong', '', L('Für deine anderen Geräte mitnehmen?', 'Take it along for your other devices?')),
+        box.append(el('summary', '', L('API-Schlüssel speichern', 'Save API key')),
             para(L('Du brauchst denselben Schlüssel auf jedem weiteren Gerät und im Windows-Tracker. Danach zeigt ihn die App nicht mehr an.', 'You need the same key on every other device and in the Windows tracker. Afterwards the app no longer shows it.')),
             para(L('Achtung: In der Textdatei steht der Schlüssel lesbar. Speichere sie nur auf deinem eigenen Gerät, schicke sie niemandem und lösche sie, wenn du fertig bist. Noch sicherer ist ein Passwortmanager.', 'Careful: the text file contains the key in readable form. Save it only on your own device, send it to nobody and delete it when you are done. A password manager is even safer.'), 'sg-warn'),
             links);
@@ -381,7 +381,7 @@
         if (moved) title.focus({ preventScroll: true });
         else {
             body.scrollTop = scrollTop;
-            const status = notice && body.querySelector('.sg-message');
+            const status = notice && (body.querySelector('.sg-take') || body.querySelector('.sg-message'));
             if (status) status.scrollIntoView({ block: 'nearest' });
         }
     }
