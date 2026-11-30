@@ -17,7 +17,7 @@ async function call(env, path, options = {}) {
 }
 
 const kv = makeKv({
-  pilotA: JSON.stringify({ pin: "0815" }),
+  pilotA: JSON.stringify({ pin: "8642" }),
   pilotB: JSON.stringify({ pin: "4711" }),
   pilotC: JSON.stringify({ pin: "9999" }),
   GROUP_TEST: JSON.stringify({
@@ -29,7 +29,7 @@ const kv = makeKv({
   })
 });
 const env = { GA_SYNC_KV: kv };
-const headers = { "Content-Type": "application/json", "X-Pilot-ID": "pilotA", "X-Pilot-PIN": "0815" };
+const headers = { "Content-Type": "application/json", "X-Pilot-ID": "pilotA", "X-Pilot-PIN": "8642" };
 const plan = {
   doorAutomationEnabled: false,
   spawn: { lat: 48.1, lon: 8.2, altFt: 1234, heading: 361 },
@@ -71,7 +71,7 @@ assert.equal(created.body.record.plan.people[0].stops.length, 2);
 assert.equal(created.body.record.plan.people[0].stops[0].northM, 24.5);
 assert.equal(created.body.record.plan.people[0].stops[1].eastM, 16.25);
 assert.equal(created.body.record.plan.doorAutomationEnabled, false);
-assert.equal(JSON.stringify(created.body).includes("0815"), false);
+assert.equal(JSON.stringify(created.body).includes("8642"), false);
 
 const conflict = await call(env, "/api/homebase/pilotA", {
   method: "POST",

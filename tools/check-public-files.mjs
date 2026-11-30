@@ -23,10 +23,22 @@ const SAFE_USERS = new Set(['pilot', 'x', 'me', 'deinname', 'user', 'name', 'run
 const PRIVATE_FILES = /(^|\/)(\.claude|\.codex|\.wrangler|node_modules)\/|(^|\/)(key\.env[^/]*|\.env(?!\.example)[^/]*|tracker-config\.json|\.DS_Store|desktop-settings\.json)$|^analysis\/local-backups\//;
 const BINARY = /\.(png|jpe?g|webp|gif|ico|mp3|m4a|wav|aiff|zip|gz|exe|bin|ttf|woff2?|dds|ktx2|pdf|wasm)$/i;
 
-export function findings(file, text) {
+// Real PINs and similar, one value per line in .git/private-values: local only, never committed.
+function localPrivateValues() {
+  try {
+    const dir = git('rev-parse', '--git-common-dir').toString().trim();
+    return fs.readFileSync(path.join(dir, 'private-values'), 'utf8').split('\n').map((value) => value.trim()).filter(Boolean);
+  } catch (_) { return []; }
+}
+const PRIVATE_VALUES = localPrivateValues();
+
+export function findings(file, text, privateValues = PRIVATE_VALUES) {
+  const values = privateValues.map((value) => new RegExp(`(?<![A-Za-z0-9])${value.replace(/[^A-Za-z0-9]/g, '\\$&')}(?![A-Za-z0-9])`));
   const result = [];
   if (PRIVATE_FILES.test(file)) result.push({ file, line: 1, kind: 'private file' });
   text.split('\n').forEach((line, index) => {
+    // Very long lines are data files (airports, cities), where such numbers are elevations or counts.
+    if (line.length < 2000 && /pin|pilot|sync_?id|relay/i.test(line) && values.some((pattern) => pattern.test(line))) result.push({ file, line: index + 1, kind: 'private PIN or value' });
     for (const [kind, pattern] of SECRETS) if (pattern.test(line)) result.push({ file, line: index + 1, kind });
     for (const match of line.matchAll(/(?:\/Users\/|[A-Za-z]:(?:\\+|\/)Users(?:\\+|\/))([A-Za-z0-9._-]+)/g)) {
       if (!SAFE_USERS.has(match[1].toLowerCase())) { result.push({ file, line: index + 1, kind: 'user folder path' }); break; }

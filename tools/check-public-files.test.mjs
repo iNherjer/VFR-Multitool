@@ -16,3 +16,11 @@ test('keys, user folders, private mails and private files are found', () => {
 test('placeholders and ordinary text pass', () => {
   assert.deepEqual(kinds('C:\\Users\\Pilot\\AppData /Users/me/x info@vfr-multitool.de token = "short" sk-test'), []);
 });
+
+test('local private values are found next to pilot words only', () => {
+  const kinds = (text, values) => findings('a.js', text, values).map((item) => item.kind);
+  assert.deepEqual(kinds("const PIN = '90210';", ['90210']), ['private PIN or value']);
+  assert.deepEqual(kinds("const PIN = '190210';", ['90210']), []);
+  assert.deepEqual(kinds('elevation 90210', ['90210']), []);
+  assert.deepEqual(kinds("const PIN = '90210';", []), []);
+});

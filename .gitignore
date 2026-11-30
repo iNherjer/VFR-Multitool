@@ -47,3 +47,5 @@ analysis/local-backups/
 .wrangler/
 ga-tracker-client/tracker-config.json
 desktop-settings.json
+ga-tracker-client/sim-test.js
+ga-tracker-client/Sim-Test starten.command
