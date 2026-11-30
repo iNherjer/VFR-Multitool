@@ -18,3 +18,12 @@ Oberfläche ohne Windows ausprobieren: `start-ui-preview.command` (Beispieldaten
 Windows-Installation und Update von 1.6.43, Fenstergröße bei Skalierung 125/150 %,
 Wechsel kompakt/groß, Einrichtung mit echten Installationen (EFB, Homebase), Links.
 
+## Artefakt
+
+- NSIS-Installer für Windows x64 aus Commit `f4d344d5f`, 100587583 Bytes,
+  SHA-256 `89595646f11a18651ef662e368fe01907de0ac97d82eb7981a1b5ee70132facc`.
+- Öffentliche Downloads bytegenau geprüft; gepackter Code auf dem Mac gestartet.
+- Allgemeiner Rollout am 30.11.2026 vom User freigegeben. Windows-Test steht aus.
+- Build-Hinweis: `node_modules` im Worktree kopieren (`cp -cR`), nicht verlinken. Mit
+  Symlink packt electron-builder `electron-updater` nicht ein.
+- Rückfall: beide Kanaldateien wieder auf 1.6.43 setzen (`channel/desktop`).
